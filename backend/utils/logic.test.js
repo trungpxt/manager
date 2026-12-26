@@ -135,3 +135,49 @@ test('computeStats and buildZaloSummary produce expected aggregates including to
   assert.ok(summary.includes('Đi trễ: 2 lượt'));
   assert.ok(summary.includes('Nguyễn Minh An'));
 });
+
+test('hashPassword and verifyPassword securely hash and verify passwords', async () => {
+  const { hashPassword, verifyPassword } = await import('./auth.js');
+  const hashed = hashPassword('123456');
+  assert.notEqual(hashed, '123456');
+  assert.ok(hashed.includes(':'));
+  assert.equal(verifyPassword('123456', hashed), true);
+  assert.equal(verifyPassword('wrongpass', hashed), false);
+});
+
+test('parseExcelBuffer auto-detects DanhSach_12A30 student roster format with username/password/class', async () => {
+  const XLSX = await import('xlsx');
+  const { parseExcelBuffer } = await import('./fileParser.js');
+  const wb = XLSX.utils.book_new();
+  const ws = XLSX.utils.json_to_sheet([
+    { 'Họ và tên': 'Bùi Quốc Anh', 'Tên đăng nhập': 'buiquocanh1230', 'Mật khẩu': "'123456", 'Lớp': '12A30' },
+    { 'Họ và tên': 'Trần Lam Vy', 'Tên đăng nhập': 'tranlamvy1230', 'Mật khẩu': "'123456", 'Lớp': '12A30' },
+  ]);
+  XLSX.utils.book_append_sheet(wb, ws, 'Danh sach');
+  const buffer = XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' });
+
+  const parsed = parseExcelBuffer(buffer, 'DanhSach_12A30.xlsx');
+  assert.equal(parsed.docType, 'students');
+  assert.equal(parsed.className, '12A30');
+  assert.equal(parsed.students.length, 2);
+  assert.equal(parsed.students[0].fullName, 'Bùi Quốc Anh');
+  assert.equal(parsed.students[0].username, 'buiquocanh1230');
+});
+
+test('parsePdfBuffer accurately extracts all 202 VietSchool violation rows summing to -336', async () => {
+  const fs = await import('fs');
+  const { parsePdfBuffer } = await import('./fileParser.js');
+  const pdfPath = 'public/assets/aistudio/Th_ng_k__vi_ph_m_ff65b3b2.pdf';
+  if (!fs.existsSync(pdfPath)) return;
+  const buf = fs.readFileSync(pdfPath);
+  const parsed = await parsePdfBuffer(buf, 'Thong_ke_vi_pham.pdf');
+  assert.equal(parsed.docType, 'violations');
+  assert.equal(parsed.className, '12A30');
+  assert.equal(parsed.teacherName, 'Bùi Anh Khoa');
+  assert.equal(parsed.violations.length, 202);
+  const sumHK = Math.round(parsed.violations.reduce((s, v) => s + v.pointsHK, 0) * 100) / 100;
+  const sumTD = Math.round(parsed.violations.reduce((s, v) => s + v.pointsTD, 0) * 100) / 100;
+  assert.equal(sumHK, -336);
+  assert.equal(sumTD, -336);
+});
+

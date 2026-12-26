@@ -1,5 +1,5 @@
-import { useState, useMemo } from 'react';
-import { Search, Pencil, Trash2, Download, RotateCcw } from 'lucide-react';
+import { useState, useMemo, useEffect } from 'react';
+import { Search, Pencil, Trash2, Download, RotateCcw, Upload } from 'lucide-react';
 import Modal from './Modal.jsx';
 import { api } from '../services/api.js';
 import {
@@ -15,6 +15,7 @@ export default function HistoryView({
   rules,
   onChanged,
   onExportExcel,
+  onOpenSmartImport,
   onSuccess,
   onError,
 }) {
@@ -24,11 +25,18 @@ export default function HistoryView({
   const [ruleFilter, setRuleFilter] = useState('all');
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
+  const [selectedIds, setSelectedIds] = useState([]);
 
   const [editTarget, setEditTarget] = useState(null);
   const [editForm, setEditForm] = useState({ ruleId: '', date: '', note: '' });
   const [deleteTarget, setDeleteTarget] = useState(null);
+  const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
   const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    const valid = new Set(records.map((r) => r.id));
+    setSelectedIds((prev) => prev.filter((id) => valid.has(id)));
+  }, [records]);
 
   const filtered = useMemo(() => {
     const nq = normalizeText(search);
@@ -44,6 +52,25 @@ export default function HistoryView({
       return hay.includes(nq);
     });
   }, [records, search, teamFilter, typeFilter, ruleFilter, dateFrom, dateTo]);
+
+  const allFilteredSelected =
+    filtered.length > 0 && filtered.every((r) => selectedIds.includes(r.id));
+
+  const toggleSelectAllFiltered = () => {
+    if (allFilteredSelected) {
+      const fSet = new Set(filtered.map((r) => r.id));
+      setSelectedIds((prev) => prev.filter((id) => !fSet.has(id)));
+    } else {
+      const ids = filtered.map((r) => r.id);
+      setSelectedIds((prev) => Array.from(new Set([...prev, ...ids])));
+    }
+  };
+
+  const toggleSelectOne = (id) => {
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+    );
+  };
 
   const hasActiveFilter =
     search || teamFilter !== 'all' || typeFilter !== 'all' || ruleFilter !== 'all' || dateFrom || dateTo;
@@ -97,6 +124,22 @@ export default function HistoryView({
     }
   };
 
+  const handleBulkDelete = async () => {
+    if (selectedIds.length === 0) return;
+    setSaving(true);
+    try {
+      const res = await api.bulkDeleteRecords(selectedIds);
+      onSuccess?.(`Đã xóa ${res.deletedCount} bản ghi khỏi lịch sử.`);
+      setSelectedIds([]);
+      setBulkDeleteOpen(false);
+      onChanged?.();
+    } catch (err) {
+      onError?.(err.message);
+    } finally {
+      setSaving(false);
+    }
+  };
+
   return (
     <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
@@ -108,14 +151,24 @@ export default function HistoryView({
             Đang hiển thị {filtered.length} / {records.length} bản ghi
           </p>
         </div>
-        <button
-          type="button"
-          onClick={onExportExcel}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 whitespace-nowrap shrink-0 self-start sm:self-auto cursor-pointer"
-        >
-          <Download className="w-4 h-4" />
-          Xuất báo cáo Excel
-        </button>
+        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+          <button
+            type="button"
+            onClick={onOpenSmartImport}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-semibold text-blue-700 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100 whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <Upload className="w-4 h-4" />
+            Nhập file thông minh
+          </button>
+          <button
+            type="button"
+            onClick={onExportExcel}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <Download className="w-4 h-4" />
+            Xuất báo cáo Excel
+          </button>
+        </div>
       </div>
 
       {/* Quick type tabs showing counts of bonus & violation entries */}
@@ -241,16 +294,51 @@ export default function HistoryView({
         </div>
       </div>
 
+      {/* Bulk Action Bar */}
+      {selectedIds.length > 0 && (
+        <div className="bg-red-50/80 border border-red-200 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm font-semibold text-red-900 tabular-nums">
+            Đang chọn {selectedIds.length} bản ghi lịch sử
+          </p>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setSelectedIds([])}
+              className="px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 cursor-pointer"
+            >
+              Bỏ chọn
+            </button>
+            <button
+              type="button"
+              onClick={() => setBulkDeleteOpen(true)}
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-white bg-red-600 rounded-lg hover:bg-red-700 cursor-pointer"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+              Xóa hàng loạt ({selectedIds.length})
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Table */}
       <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="text-left text-xs font-medium text-slate-500 bg-slate-50/80 border-b border-slate-200">
-                <th className="py-3 pl-4 pr-2 whitespace-nowrap">Ngày giờ</th>
+                <th className="py-3 pl-4 pr-2 w-10">
+                  <input
+                    type="checkbox"
+                    aria-label="Chọn tất cả bản ghi đang hiển thị"
+                    checked={allFilteredSelected}
+                    onChange={toggleSelectAllFiltered}
+                    className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                  />
+                </th>
+                <th className="py-3 px-2 whitespace-nowrap">Ngày giờ</th>
                 <th className="py-3 px-2">Họ và tên</th>
                 <th className="py-3 px-2 whitespace-nowrap">Tổ</th>
-                <th className="py-3 px-2">Lỗi / Thành tích</th>
+                <th className="py-3 px-2 min-w-[210px]">Lỗi / Thành tích</th>
                 <th className="py-3 px-2 text-right whitespace-nowrap">Điểm</th>
                 <th className="py-3 px-2">Ghi chú</th>
                 <th className="py-3 pl-2 pr-4 text-right whitespace-nowrap">Thao tác</th>
@@ -259,16 +347,31 @@ export default function HistoryView({
             <tbody className="divide-y divide-slate-100">
               {filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-12 px-4 text-center text-sm text-slate-500">
-                    Chưa có bản ghi lịch sử nào phù hợp.
+                  <td colSpan={8} className="py-12 px-4 text-center text-sm text-slate-500">
+                    Chưa có bản ghi lịch sử nào phù hợp. Thử đổi bộ lọc thời gian sang “Tất cả” hoặc nhập file thống kê.
                   </td>
                 </tr>
               ) : (
                 filtered.map((rec) => {
                   const isBonus = Number(rec.points) > 0;
+                  const checked = selectedIds.includes(rec.id);
                   return (
-                    <tr key={rec.id} className="hover:bg-slate-50/80 transition-colors">
-                      <td className="py-2.5 pl-4 pr-2 whitespace-nowrap tabular-nums">
+                    <tr
+                      key={rec.id}
+                      className={`transition-colors ${
+                        checked ? 'bg-blue-50/50' : 'hover:bg-slate-50/80'
+                      }`}
+                    >
+                      <td className="py-2.5 pl-4 pr-2">
+                        <input
+                          type="checkbox"
+                          aria-label={`Chọn bản ghi ${rec.studentName} ${rec.ruleName}`}
+                          checked={checked}
+                          onChange={() => toggleSelectOne(rec.id)}
+                          className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                        />
+                      </td>
+                      <td className="py-2.5 px-2 whitespace-nowrap tabular-nums">
                         <p className="text-slate-900 text-xs font-mono font-medium">
                           {formatDateVN(rec.date)}
                         </p>
@@ -396,7 +499,7 @@ export default function HistoryView({
         </form>
       </Modal>
 
-      {/* Delete Record Modal */}
+      {/* Single Delete Record Modal */}
       <Modal
         isOpen={Boolean(deleteTarget)}
         onClose={() => setDeleteTarget(null)}
@@ -426,6 +529,38 @@ export default function HistoryView({
           Xóa bản ghi <span className="font-semibold text-slate-900">{deleteTarget?.ruleName}</span>{' '}
           của <span className="font-semibold text-slate-900">{deleteTarget?.studentName}</span> ngày{' '}
           {formatDateVN(deleteTarget?.date)}? Điểm của học sinh sẽ được tự động tính lại.
+        </p>
+      </Modal>
+
+      {/* Bulk Delete Records Modal */}
+      <Modal
+        isOpen={bulkDeleteOpen}
+        onClose={() => setBulkDeleteOpen(false)}
+        title="Xác nhận xóa hàng loạt bản ghi"
+        size="sm"
+        footer={
+          <>
+            <button
+              type="button"
+              onClick={() => setBulkDeleteOpen(false)}
+              className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 cursor-pointer"
+            >
+              Hủy
+            </button>
+            <button
+              type="button"
+              disabled={saving}
+              onClick={handleBulkDelete}
+              className="px-4 py-2 text-sm font-semibold text-white bg-red-600 rounded-lg hover:bg-red-700 disabled:opacity-50 cursor-pointer"
+            >
+              {saving ? 'Đang xóa...' : `Xóa ${selectedIds.length} bản ghi`}
+            </button>
+          </>
+        }
+      >
+        <p className="text-sm text-slate-600 leading-relaxed">
+          Thầy/cô sắp xóa <span className="font-semibold text-red-700">{selectedIds.length}</span> bản ghi lịch sử đã chọn.
+          Điểm của các học sinh liên quan sẽ tự động được tính lại.
         </p>
       </Modal>
     </div>

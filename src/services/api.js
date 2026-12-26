@@ -5,6 +5,22 @@
 
 const API_BASE = import.meta.env?.VITE_API_URL || '';
 
+// Kept strictly in module memory (never localStorage) for safety
+let authToken = '';
+let activeClassId = '';
+
+export function setApiAuthToken(token) {
+  authToken = token || '';
+}
+
+export function setApiActiveClassId(classId) {
+  activeClassId = classId || '';
+}
+
+export function getApiActiveClassId() {
+  return activeClassId;
+}
+
 async function request(path, options = {}) {
   const url = `${API_BASE}${path}`;
   const isFormData = options.body instanceof FormData;
@@ -12,9 +28,20 @@ async function request(path, options = {}) {
     ? { ...(options.headers || {}) }
     : { 'Content-Type': 'application/json', ...(options.headers || {}) };
 
+  if (authToken) {
+    headers.Authorization = `Bearer ${authToken}`;
+  }
+  if (activeClassId) {
+    headers['X-Class-Id'] = activeClassId;
+  }
+
   let response;
   try {
-    response = await fetch(url, { ...options, headers });
+    response = await fetch(url, {
+      ...options,
+      headers,
+      credentials: 'include',
+    });
   } catch {
     throw new Error('Không thể kết nối đến máy chủ. Vui lòng kiểm tra mạng hoặc khởi động lại backend.');
   }
@@ -46,6 +73,38 @@ function buildQuery(params = {}) {
 }
 
 export const api = {
+  // Auth
+  getMe: () => request('/api/auth/me'),
+  register: (data) =>
+    request('/api/auth/register', { method: 'POST', body: JSON.stringify(data) }),
+  login: (data) =>
+    request('/api/auth/login', { method: 'POST', body: JSON.stringify(data) }),
+  logout: () => request('/api/auth/logout', { method: 'POST' }),
+
+  // Classes
+  getClasses: () => request('/api/classes'),
+  createClass: (data) =>
+    request('/api/classes', { method: 'POST', body: JSON.stringify(data) }),
+  updateClass: (id, data) =>
+    request(`/api/classes/${encodeURIComponent(id)}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    }),
+  deleteClass: (id) =>
+    request(`/api/classes/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+
+  // Unified Smart Import (PDF / Image / Excel / CSV / Word)
+  smartPreviewImport: (file) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    return request('/api/import/preview', { method: 'POST', body: formData });
+  },
+  smartCommitImport: (payload) =>
+    request('/api/import/commit', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
   // Students
   getStudents: (params) => request(`/api/students${buildQuery(params)}`),
   createStudent: (data) =>
@@ -57,6 +116,16 @@ export const api = {
     }),
   deleteStudent: (id) =>
     request(`/api/students/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  bulkDeleteStudents: (ids) =>
+    request('/api/students/bulk-delete', {
+      method: 'POST',
+      body: JSON.stringify({ ids }),
+    }),
+  bulkUpdateTeam: (ids, team) =>
+    request('/api/students/bulk-team', {
+      method: 'POST',
+      body: JSON.stringify({ ids, team }),
+    }),
   previewExcelFile: (file) => {
     const formData = new FormData();
     formData.append('file', file);
@@ -95,6 +164,11 @@ export const api = {
     }),
   deleteRecord: (id) =>
     request(`/api/records/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  bulkDeleteRecords: (ids) =>
+    request('/api/records/bulk-delete', {
+      method: 'POST',
+      body: JSON.stringify({ ids }),
+    }),
   undoBatchRecords: (ids) =>
     request('/api/records/undo-batch', {
       method: 'POST',
@@ -109,8 +183,8 @@ export const api = {
   clearDemoData: () => request('/api/demo', { method: 'DELETE' }),
   restoreDemoData: () => request('/api/demo/restore', { method: 'POST' }),
 
-  // Export URLs (for direct download)
+  // Export URLs (include activeClassId so direct download exports the right class)
   getTemplateDownloadUrl: () => `${API_BASE}/api/export/template`,
   getReportDownloadUrl: (period = 'week') =>
-    `${API_BASE}/api/export/report${buildQuery({ period })}`,
+    `${API_BASE}/api/export/report${buildQuery({ period, classId: activeClassId || undefined })}`,
 };

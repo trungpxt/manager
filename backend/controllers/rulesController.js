@@ -2,7 +2,7 @@ import { readDB, writeDB, createId } from '../data/store.js';
 import { DEFAULT_SETTINGS, RULE_CATEGORIES } from '../utils/logic.js';
 
 export function listRules(req, res) {
-  const db = readDB();
+  const db = readDB(req);
   res.json({
     rules: db.rules,
     settings: db.settings,
@@ -12,7 +12,7 @@ export function listRules(req, res) {
 }
 
 export function createRule(req, res) {
-  const db = readDB();
+  const db = readDB(req);
   const name = String(req.body?.name || '').trim();
   const points = Number(req.body?.points);
   const category = String(req.body?.category || 'Nề nếp').trim();
@@ -36,7 +36,7 @@ export function createRule(req, res) {
 }
 
 export function updateRule(req, res) {
-  const db = readDB();
+  const db = readDB(req);
   const { id } = req.params;
   const idx = db.rules.findIndex((r) => r.id === id);
   if (idx === -1) {
@@ -67,7 +67,7 @@ export function updateRule(req, res) {
 }
 
 export function deleteRule(req, res) {
-  const db = readDB();
+  const db = readDB(req);
   const { id } = req.params;
   const idx = db.rules.findIndex((r) => r.id === id);
   if (idx === -1) {
@@ -79,7 +79,7 @@ export function deleteRule(req, res) {
 }
 
 export function updateSettings(req, res) {
-  const db = readDB();
+  const db = readDB(req);
   const baseScore = Number(req.body?.baseScore ?? db.settings.baseScore ?? DEFAULT_SETTINGS.baseScore);
   const warningThreshold = Number(
     req.body?.warningThreshold ?? db.settings.warningThreshold ?? DEFAULT_SETTINGS.warningThreshold

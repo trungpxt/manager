@@ -8,8 +8,12 @@ import {
   RefreshCw,
   AlertCircle,
   GraduationCap,
+  Upload,
+  LogIn,
+  LogOut,
+  Settings2,
 } from 'lucide-react';
-import { api } from './services/api.js';
+import { api, setApiActiveClassId, setApiAuthToken } from './services/api.js';
 import { PERIOD_OPTIONS, downloadFileFromUrl } from './utils/formatters.js';
 import DashboardView from './components/DashboardView.jsx';
 import QuickLogView from './components/QuickLogView.jsx';
@@ -17,6 +21,10 @@ import StudentsView from './components/StudentsView.jsx';
 import RulesView from './components/RulesView.jsx';
 import HistoryView from './components/HistoryView.jsx';
 import ZaloModal from './components/ZaloModal.jsx';
+import AuthModal from './components/AuthModal.jsx';
+import ClassManagerModal from './components/ClassManagerModal.jsx';
+import SmartImportModal from './components/SmartImportModal.jsx';
+import StudentProfileModal from './components/StudentProfileModal.jsx';
 import Toast from './components/Toast.jsx';
 
 const NAV_ITEMS = [
@@ -31,6 +39,12 @@ export default function App() {
   const [activeView, setActiveView] = useState('dashboard');
   const [period, setPeriod] = useState('week');
 
+  // Auth & multi-class state
+  const [authUser, setAuthUser] = useState(null);
+  const [classes, setClasses] = useState([]);
+  const [activeClassId, setActiveClassId] = useState('');
+
+  // Class data
   const [students, setStudents] = useState([]);
   const [rules, setRules] = useState([]);
   const [settings, setSettings] = useState(null);
@@ -39,11 +53,17 @@ export default function App() {
 
   const [loading, setLoading] = useState(true);
   const [apiError, setApiError] = useState('');
+  const [preselectedStudentIds, setPreselectedStudentIds] = useState([]);
 
-  // Zalo modal
+  // Modals
   const [zaloOpen, setZaloOpen] = useState(false);
   const [zaloLoading, setZaloLoading] = useState(false);
   const [zaloMessage, setZaloMessage] = useState('');
+  const [authOpen, setAuthOpen] = useState(false);
+  const [authInitialMode, setAuthInitialMode] = useState('login');
+  const [classManagerOpen, setClassManagerOpen] = useState(false);
+  const [smartImportOpen, setSmartImportOpen] = useState(false);
+  const [profileStudent, setProfileStudent] = useState(null);
 
   // Toast with undo support
   const [toast, setToast] = useState(null);
@@ -54,9 +74,13 @@ export default function App() {
     const next =
       typeof payload === 'string'
         ? { type: 'success', message: payload, undoIds: null }
-        : { type: payload.type || 'success', message: payload.message, undoIds: payload.undoIds || null };
+        : {
+            type: payload.type || 'success',
+            message: payload.message,
+            undoIds: payload.undoIds || null,
+          };
     setToast(next);
-    const duration = next.undoIds?.length ? 7000 : 4000;
+    const duration = next.undoIds?.length ? 7000 : 4500;
     toastTimerRef.current = setTimeout(() => {
       setToast(null);
     }, duration);
@@ -67,8 +91,11 @@ export default function App() {
     [showToast]
   );
 
-  const loadAll = useCallback(
-    async (targetPeriod = period) => {
+  const loadClassData = useCallback(
+    async (targetPeriod = period, targetClassId = activeClassId) => {
+      if (targetClassId !== undefined) {
+        setApiActiveClassId(targetClassId);
+      }
       setApiError('');
       try {
         const [stRes, rlRes, rcRes, statRes] = await Promise.all([
@@ -88,12 +115,60 @@ export default function App() {
         setLoading(false);
       }
     },
-    [period]
+    [period, activeClassId]
   );
 
+  const refreshClasses = useCallback(
+    async (preferClassId = '') => {
+      try {
+        const res = await api.getClasses();
+        const list = res.classes || [];
+        setClasses(list);
+        let nextId = preferClassId || res.activeClassId || list[0]?.id || '';
+        if (nextId && !list.some((c) => c.id === nextId)) {
+          nextId = list[0]?.id || '';
+        }
+        setActiveClassId(nextId);
+        setApiActiveClassId(nextId);
+        return nextId;
+      } catch (err) {
+        setApiError(err.message || 'Không thể tải danh sách lớp.');
+        return '';
+      }
+    },
+    []
+  );
+
+  // Initial bootstrap: check session + classes + load active class
   useEffect(() => {
-    loadAll(period);
-  }, [period, loadAll]);
+    let active = true;
+    (async () => {
+      try {
+        const meRes = await api.getMe().catch(() => ({ user: null }));
+        if (!active) return;
+        setAuthUser(meRes.user || null);
+      } catch {
+        // Guest local mode stays available
+      }
+      const nextId = await refreshClasses('');
+      if (!active) return;
+      await loadClassData(period, nextId);
+    })();
+    return () => {
+      active = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Reload when user changes period after boot
+  const didBootRef = useRef(false);
+  useEffect(() => {
+    if (!didBootRef.current) {
+      didBootRef.current = true;
+      return;
+    }
+    loadClassData(period, activeClassId);
+  }, [period, activeClassId, loadClassData]);
 
   useEffect(() => {
     return () => {
@@ -101,12 +176,79 @@ export default function App() {
     };
   }, []);
 
+  const handleSelectClass = async (classId) => {
+    if (!classId || classId === activeClassId) return;
+    setActiveClassId(classId);
+    setApiActiveClassId(classId);
+    await loadClassData(period, classId);
+    const cls = classes.find((c) => c.id === classId);
+    if (cls) {
+      showToast(`Đã chuyển sang lớp ${cls.className}.`);
+    }
+  };
+
+  const handleAuthenticated = async ({ user, token, createdClass, mode }) => {
+    setApiAuthToken(token || '');
+    setAuthUser(user || null);
+    const nextId = await refreshClasses(createdClass?.id || '');
+    await loadClassData(period, nextId);
+    showToast(
+      mode === 'register'
+        ? `Đăng ký thành công! Xin chào ${user?.fullName || ''}.`
+        : `Đăng nhập thành công! Xin chào ${user?.fullName || ''}.`
+    );
+  };
+
+  const handleLogout = async () => {
+    try {
+      await api.logout();
+    } catch {
+      // Ignore network error on logout
+    }
+    setApiAuthToken('');
+    setAuthUser(null);
+    const nextId = await refreshClasses('');
+    await loadClassData(period, nextId);
+    showToast({ type: 'info', message: 'Đã đăng xuất khỏi tài khoản.' });
+  };
+
+  const handleClassesChanged = async (preferClassId) => {
+    const nextId = await refreshClasses(preferClassId || '');
+    await loadClassData(period, nextId);
+  };
+
+  const handleSmartImported = async (res) => {
+    const targetClassId = res.targetClassId || activeClassId;
+    // Historical violation PDFs (like VietSchool Sep-Dec) show immediately under 'all'
+    const nextPeriod = res.docType === 'violations' ? 'all' : period;
+    await refreshClasses(targetClassId);
+    setPeriod(nextPeriod);
+    setActiveClassId(targetClassId);
+    setApiActiveClassId(targetClassId);
+    await loadClassData(nextPeriod, targetClassId);
+
+    if (res.docType === 'students') {
+      showToast(
+        `Đã nhập danh sách vào lớp ${res.targetClassName}: thêm ${res.added}, cập nhật ${res.updated}, bỏ qua ${res.skipped}.`
+      );
+      setActiveView('students');
+    } else {
+      showToast(
+        `Đã nhập ${res.addedRecords} bản ghi vào lớp ${res.targetClassName}` +
+          (res.createdStudents ? ` (tự tạo ${res.createdStudents} HS mới)` : '') +
+          (res.skippedDuplicates ? `, bỏ qua ${res.skippedDuplicates} trùng` : '') +
+          '.'
+      );
+      setActiveView('history');
+    }
+  };
+
   const handleUndoBatch = async (undoIds) => {
     if (!undoIds?.length) return;
     try {
       await api.undoBatchRecords(undoIds);
       showToast({ type: 'info', message: `Đã hoàn tác ${undoIds.length} bản ghi vừa tạo.` });
-      await loadAll(period);
+      await loadClassData(period, activeClassId);
     } catch (err) {
       showError(err.message);
     }
@@ -114,7 +256,8 @@ export default function App() {
 
   const handleRecordsCreated = async ({ message, undoIds }) => {
     showToast({ type: 'success', message, undoIds });
-    await loadAll(period);
+    await refreshClasses(activeClassId);
+    await loadClassData(period, activeClassId);
   };
 
   const handleOpenZalo = async () => {
@@ -133,7 +276,8 @@ export default function App() {
 
   const handleExportExcel = async () => {
     try {
-      const fileName = `bao-cao-ne-nep-${period}-${new Date().toISOString().slice(0, 10)}.xlsx`;
+      const clsSlug = (settings?.className || 'lop').replace(/[^a-zA-Z0-9_-]/g, '');
+      const fileName = `bao-cao-${clsSlug}-${period}-${new Date().toISOString().slice(0, 10)}.xlsx`;
       await downloadFileFromUrl(api.getReportDownloadUrl(period), fileName);
       showToast('Đã xuất báo cáo Excel 3 sheet (.xlsx).');
     } catch (err) {
@@ -145,7 +289,8 @@ export default function App() {
     try {
       const res = await api.clearDemoData();
       showToast(res.message || 'Đã xóa dữ liệu mẫu.');
-      await loadAll(period);
+      await refreshClasses(activeClassId);
+      await loadClassData(period, activeClassId);
     } catch (err) {
       showError(err.message);
     }
@@ -155,16 +300,26 @@ export default function App() {
     try {
       const res = await api.restoreDemoData();
       showToast(res.message || 'Đã khôi phục dữ liệu mẫu.');
-      await loadAll(period);
+      await refreshClasses(activeClassId);
+      await loadClassData(period, activeClassId);
     } catch (err) {
       showError(err.message);
     }
   };
 
+  const handleBatchQuickLog = (ids) => {
+    setPreselectedStudentIds(ids);
+    setActiveView('quicklog');
+  };
+
+  const clearPreselected = useCallback(() => {
+    setPreselectedStudentIds([]);
+  }, []);
+
   return (
     <div className="min-h-screen flex bg-[#f4f7fb] text-slate-900">
       {/* Desktop Sidebar */}
-      <aside className="hidden md:flex md:flex-col md:w-60 lg:w-64 bg-white border-r border-slate-200 shrink-0 sticky top-0 h-screen">
+      <aside className="hidden md:flex md:flex-col md:w-64 bg-white border-r border-slate-200 shrink-0 sticky top-0 h-screen">
         <div className="h-16 px-5 flex items-center gap-2.5 border-b border-slate-200">
           <div className="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center shrink-0">
             <GraduationCap className="w-5 h-5" />
@@ -174,7 +329,35 @@ export default function App() {
           </span>
         </div>
 
-        <nav className="flex-1 p-3 space-y-1" aria-label="Điều hướng chính">
+        {/* Class Switcher */}
+        <div className="p-3 border-b border-slate-100 space-y-2">
+          <div className="flex items-center justify-between text-[11px] font-semibold text-slate-500 uppercase tracking-wider px-1">
+            <span>Lớp đang quản lý</span>
+            <button
+              type="button"
+              onClick={() => setClassManagerOpen(true)}
+              title="Quản lý / Tạo lớp mới"
+              className="inline-flex items-center gap-1 text-blue-600 hover:underline normal-case font-medium cursor-pointer"
+            >
+              <Settings2 className="w-3 h-3" />
+              Quản lý lớp
+            </button>
+          </div>
+          <select
+            aria-label="Chọn lớp học"
+            value={activeClassId}
+            onChange={(e) => handleSelectClass(e.target.value)}
+            className="w-full px-3 py-2 text-sm font-semibold bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:bg-white focus:border-blue-500"
+          >
+            {classes.map((cls) => (
+              <option key={cls.id} value={cls.id}>
+                {cls.className} ({cls.studentCount ?? 0} HS)
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <nav className="flex-1 p-3 space-y-1 overflow-y-auto" aria-label="Điều hướng chính">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active = activeView === item.id;
@@ -194,37 +377,118 @@ export default function App() {
               </button>
             );
           })}
+
+          <div className="pt-3 mt-3 border-t border-slate-100">
+            <button
+              type="button"
+              onClick={() => setSmartImportOpen(true)}
+              className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-semibold text-blue-700 bg-blue-50/70 hover:bg-blue-100/80 transition-colors whitespace-nowrap cursor-pointer"
+            >
+              <Upload className="w-4 h-4 shrink-0" />
+              <span>Nhập file thông minh</span>
+            </button>
+          </div>
         </nav>
 
-        <div className="p-4 border-t border-slate-200 text-xs text-slate-500 space-y-1">
-          <p className="font-semibold text-slate-700 truncate">
-            {settings?.className || 'Lớp 10A1'}
-          </p>
-          <p className="truncate">{settings?.teacherName || 'Giáo viên chủ nhiệm'}</p>
-          <p className="tabular-nums">Sĩ số: {students.length} học sinh</p>
+        {/* Account footer */}
+        <div className="p-4 border-t border-slate-200 space-y-2.5">
+          {authUser ? (
+            <div className="space-y-2">
+              <div className="min-w-0">
+                <p className="text-xs font-semibold text-slate-900 truncate">{authUser.fullName}</p>
+                <p className="text-[11px] text-slate-500 truncate">{authUser.email}</p>
+              </div>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-50 border border-slate-200 rounded-lg hover:bg-slate-100 cursor-pointer"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                Đăng xuất
+              </button>
+            </div>
+          ) : (
+            <div className="space-y-1.5">
+              <p className="text-[11px] text-slate-500">
+                Đang dùng chế độ lớp chung trên máy
+              </p>
+              <div className="grid grid-cols-2 gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAuthInitialMode('login');
+                    setAuthOpen(true);
+                  }}
+                  className="inline-flex items-center justify-center gap-1 px-2 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 cursor-pointer"
+                >
+                  <LogIn className="w-3 h-3" />
+                  Đăng nhập
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAuthInitialMode('register');
+                    setAuthOpen(true);
+                  }}
+                  className="px-2 py-1.5 text-xs font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 cursor-pointer"
+                >
+                  Đăng ký
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       </aside>
 
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0">
-        {/* Top Bar (compact, clean 3 zones) */}
-        <header className="h-14 md:h-16 bg-white border-b border-slate-200 sticky top-0 z-30 px-4 sm:px-6 flex items-center justify-between gap-4">
+        {/* Top Bar (compact, clean 3 zones, safe on 390px) */}
+        <header className="h-14 md:h-16 bg-white border-b border-slate-200 sticky top-0 z-30 px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-4">
           <div className="flex items-center gap-2 min-w-0">
-            <div className="md:hidden w-7 h-7 rounded-md bg-blue-600 text-white flex items-center justify-center shrink-0">
+            <button
+              type="button"
+              onClick={() => setClassManagerOpen(true)}
+              aria-label="Quản lý lớp học"
+              className="md:hidden w-7 h-7 rounded-md bg-blue-600 text-white flex items-center justify-center shrink-0 cursor-pointer"
+            >
               <GraduationCap className="w-4 h-4" />
-            </div>
+            </button>
             <span className="font-semibold text-sm sm:text-base text-slate-900 truncate whitespace-nowrap">
               {NAV_ITEMS.find((n) => n.id === activeView)?.label}
             </span>
+            <span className="hidden lg:inline text-xs text-slate-400 whitespace-nowrap">
+              · {settings?.className || 'Lớp học'}
+            </span>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+            {/* Mobile quick actions */}
+            <button
+              type="button"
+              onClick={() => setSmartImportOpen(true)}
+              aria-label="Nhập file thông minh"
+              className="md:hidden p-1.5 rounded-lg text-blue-700 bg-blue-50 border border-blue-200 shrink-0 cursor-pointer"
+            >
+              <Upload className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setAuthInitialMode('login');
+                setAuthOpen(true);
+              }}
+              aria-label="Tài khoản giáo viên"
+              className="md:hidden p-1.5 rounded-lg text-slate-700 bg-slate-100 border border-slate-200 shrink-0 cursor-pointer"
+            >
+              <LogIn className="w-4 h-4" />
+            </button>
+
             {/* Compact select on mobile to prevent title truncation */}
             <select
               aria-label="Chọn khoảng thời gian"
               value={period}
               onChange={(e) => setPeriod(e.target.value)}
-              className="sm:hidden px-2.5 py-1.5 text-xs font-medium bg-slate-100 border border-slate-200 rounded-lg text-slate-800"
+              className="sm:hidden px-2 py-1.5 text-xs font-medium bg-slate-100 border border-slate-200 rounded-lg text-slate-800"
             >
               {PERIOD_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -274,7 +538,7 @@ export default function App() {
               </div>
               <button
                 type="button"
-                onClick={() => loadAll(period)}
+                onClick={() => loadClassData(period, activeClassId)}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-red-700 bg-white border border-red-200 rounded-lg hover:bg-red-50 self-start sm:self-auto cursor-pointer"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
@@ -303,12 +567,18 @@ export default function App() {
               rules={rules}
               records={records}
               settings={settings}
+              preselectedStudentIds={preselectedStudentIds}
+              onClearPreselected={clearPreselected}
               onRecordsCreated={handleRecordsCreated}
               onRecordDeleted={async (rec) => {
                 try {
                   await api.deleteRecord(rec.id);
-                  showToast({ type: 'info', message: `Đã xóa bản ghi "${rec.ruleName}" của ${rec.studentName}.` });
-                  await loadAll(period);
+                  showToast({
+                    type: 'info',
+                    message: `Đã xóa bản ghi "${rec.ruleName}" của ${rec.studentName}.`,
+                  });
+                  await refreshClasses(activeClassId);
+                  await loadClassData(period, activeClassId);
                 } catch (err) {
                   showError(err.message);
                 }
@@ -322,7 +592,13 @@ export default function App() {
               students={students}
               settings={settings}
               period={period}
-              onChanged={() => loadAll(period)}
+              onChanged={async () => {
+                await refreshClasses(activeClassId);
+                await loadClassData(period, activeClassId);
+              }}
+              onOpenSmartImport={() => setSmartImportOpen(true)}
+              onViewProfile={(st) => setProfileStudent(st)}
+              onBatchQuickLog={handleBatchQuickLog}
               onError={showError}
               onSuccess={showToast}
             />
@@ -332,7 +608,10 @@ export default function App() {
             <RulesView
               rules={rules}
               settings={settings}
-              onChanged={() => loadAll(period)}
+              onChanged={async () => {
+                await refreshClasses(activeClassId);
+                await loadClassData(period, activeClassId);
+              }}
               onError={showError}
               onSuccess={showToast}
             />
@@ -342,8 +621,12 @@ export default function App() {
             <HistoryView
               records={records}
               rules={rules}
-              onChanged={() => loadAll(period)}
+              onChanged={async () => {
+                await refreshClasses(activeClassId);
+                await loadClassData(period, activeClassId);
+              }}
               onExportExcel={handleExportExcel}
+              onOpenSmartImport={() => setSmartImportOpen(true)}
               onError={showError}
               onSuccess={showToast}
             />
@@ -351,7 +634,7 @@ export default function App() {
         </main>
       </div>
 
-      {/* Mobile Bottom Navigation (compact <= 60px, fits under 15% cap with top bar) */}
+      {/* Mobile Bottom Navigation */}
       <nav
         aria-label="Điều hướng di động"
         className="md:hidden fixed bottom-0 left-0 right-0 z-40 h-[60px] bg-white border-t border-slate-200 grid grid-cols-5"
@@ -375,7 +658,7 @@ export default function App() {
         })}
       </nav>
 
-      {/* Zalo Summary Modal */}
+      {/* Modals */}
       <ZaloModal
         isOpen={zaloOpen}
         onClose={() => setZaloOpen(false)}
@@ -384,12 +667,43 @@ export default function App() {
         onCopied={(msg) => showToast(msg)}
       />
 
-      {/* Undo Toast */}
-      <Toast
-        toast={toast}
-        onDismiss={() => setToast(null)}
-        onUndo={handleUndoBatch}
+      <AuthModal
+        isOpen={authOpen}
+        initialMode={authInitialMode}
+        onClose={() => setAuthOpen(false)}
+        onAuthenticated={handleAuthenticated}
       />
+
+      <ClassManagerModal
+        isOpen={classManagerOpen}
+        classes={classes}
+        activeClassId={activeClassId}
+        authUser={authUser}
+        onClose={() => setClassManagerOpen(false)}
+        onSelectClass={handleSelectClass}
+        onClassesChanged={handleClassesChanged}
+        onError={showError}
+        onSuccess={showToast}
+      />
+
+      <SmartImportModal
+        isOpen={smartImportOpen}
+        activeClassName={settings?.className || ''}
+        onClose={() => setSmartImportOpen(false)}
+        onImported={handleSmartImported}
+        onError={showError}
+      />
+
+      <StudentProfileModal
+        student={profileStudent}
+        settings={settings}
+        onClose={() => setProfileStudent(null)}
+        onQuickLog={handleBatchQuickLog}
+        onEdit={() => setActiveView('students')}
+      />
+
+      {/* Undo Toast */}
+      <Toast toast={toast} onDismiss={() => setToast(null)} onUndo={handleUndoBatch} />
     </div>
   );
 }

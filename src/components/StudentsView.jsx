@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import {
   Search,
   Download,
@@ -7,7 +7,9 @@ import {
   UserPlus,
   Pencil,
   Trash2,
-  AlertCircle,
+  Zap,
+  Lock,
+  ArrowRightLeft,
 } from 'lucide-react';
 import Modal from './Modal.jsx';
 import { api } from '../services/api.js';
@@ -18,39 +20,51 @@ import {
   downloadFileFromUrl,
 } from '../utils/formatters.js';
 
-export default function StudentsView({ students, settings, period, onChanged, onError, onSuccess }) {
+export default function StudentsView({
+  students,
+  settings,
+  period,
+  onChanged,
+  onOpenSmartImport,
+  onViewProfile,
+  onBatchQuickLog,
+  onError,
+  onSuccess,
+}) {
   const [search, setSearch] = useState('');
   const [teamFilter, setTeamFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
+  const [selectedIds, setSelectedIds] = useState([]);
 
   // Modals
   const [formOpen, setFormOpen] = useState(false);
   const [editingStudent, setEditingStudent] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
-  const [excelOpen, setExcelOpen] = useState(false);
+  const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
+  const [bulkTeamTarget, setBulkTeamTarget] = useState('Tổ 1');
   const [pasteOpen, setPasteOpen] = useState(false);
 
   // Student form fields
   const [formData, setFormData] = useState({
     studentCode: '',
     fullName: '',
+    username: '',
     team: 'Tổ 1',
     gender: '',
     note: '',
   });
   const [saving, setSaving] = useState(false);
 
-  // Excel import state
-  const fileInputRef = useRef(null);
-  const [dragActive, setDragActive] = useState(false);
-  const [excelPreview, setExcelPreview] = useState(null);
-  const [excelMode, setExcelMode] = useState('skip');
-  const [uploadingExcel, setUploadingExcel] = useState(false);
-
   // Paste state
   const [pasteText, setPasteText] = useState('');
   const [pasteDefaultTeam, setPasteDefaultTeam] = useState('Tổ 1');
   const [pasteMode, setPasteMode] = useState('skip');
+
+  // Drop stale selections if students list changes
+  useEffect(() => {
+    const validIds = new Set(students.map((s) => s.id));
+    setSelectedIds((prev) => prev.filter((id) => validIds.has(id)));
+  }, [students]);
 
   const filtered = useMemo(() => {
     const nq = normalizeText(search);
@@ -58,10 +72,40 @@ export default function StudentsView({ students, settings, period, onChanged, on
       if (teamFilter !== 'all' && s.team !== teamFilter) return false;
       if (statusFilter !== 'all' && s.statusCode !== statusFilter) return false;
       if (!nq) return true;
-      const hay = normalizeText(`${s.fullName} ${s.studentCode} ${s.team} ${s.note}`);
+      const hay = normalizeText(`${s.fullName} ${s.studentCode} ${s.username || ''} ${s.team} ${s.note}`);
       return hay.includes(nq);
     });
   }, [students, search, teamFilter, statusFilter]);
+
+  const allFilteredSelected =
+    filtered.length > 0 && filtered.every((s) => selectedIds.includes(s.id));
+
+  const toggleSelectAllFiltered = () => {
+    if (allFilteredSelected) {
+      const fSet = new Set(filtered.map((s) => s.id));
+      setSelectedIds((prev) => prev.filter((id) => !fSet.has(id)));
+    } else {
+      const ids = filtered.map((s) => s.id);
+      setSelectedIds((prev) => Array.from(new Set([...prev, ...ids])));
+    }
+  };
+
+  const toggleSelectOne = (id) => {
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+    );
+  };
+
+  const selectByTeam = (team) => {
+    const members = students.filter((s) => s.team === team).map((s) => s.id);
+    if (members.length === 0) return;
+    const allSel = members.every((id) => selectedIds.includes(id));
+    if (allSel) {
+      setSelectedIds((prev) => prev.filter((id) => !members.includes(id)));
+    } else {
+      setSelectedIds((prev) => Array.from(new Set([...prev, ...members])));
+    }
+  };
 
   const pastedPreview = useMemo(() => {
     if (!pasteText.trim()) return [];
@@ -82,7 +126,14 @@ export default function StudentsView({ students, settings, period, onChanged, on
 
   const openAddModal = () => {
     setEditingStudent(null);
-    setFormData({ studentCode: '', fullName: '', team: 'Tổ 1', gender: 'Nam', note: '' });
+    setFormData({
+      studentCode: '',
+      fullName: '',
+      username: '',
+      team: 'Tổ 1',
+      gender: 'Nam',
+      note: '',
+    });
     setFormOpen(true);
   };
 
@@ -91,6 +142,7 @@ export default function StudentsView({ students, settings, period, onChanged, on
     setFormData({
       studentCode: st.studentCode || '',
       fullName: st.fullName || '',
+      username: st.username || '',
       team: st.team || 'Tổ 1',
       gender: st.gender || '',
       note: st.note || '',
@@ -137,44 +189,45 @@ export default function StudentsView({ students, settings, period, onChanged, on
     }
   };
 
+  const handleBulkDelete = async () => {
+    if (selectedIds.length === 0) return;
+    setSaving(true);
+    try {
+      const res = await api.bulkDeleteStudents(selectedIds);
+      onSuccess?.(
+        `Đã xóa ${res.deletedCount} học sinh (kèm ${res.deletedRecordsCount} bản ghi liên quan).`
+      );
+      setSelectedIds([]);
+      setBulkDeleteOpen(false);
+      onChanged?.();
+    } catch (err) {
+      onError?.(err.message);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleBulkTeamChange = async () => {
+    if (selectedIds.length === 0) return;
+    setSaving(true);
+    try {
+      const res = await api.bulkUpdateTeam(selectedIds, bulkTeamTarget);
+      onSuccess?.(`Đã chuyển ${res.updatedCount} học sinh sang ${res.team}.`);
+      setSelectedIds([]);
+      onChanged?.();
+    } catch (err) {
+      onError?.(err.message);
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const handleDownloadTemplate = async () => {
     try {
       await downloadFileFromUrl(api.getTemplateDownloadUrl(), 'mau-danh-sach-hoc-sinh.xlsx');
       onSuccess?.('Đã tải file Excel mẫu (.xlsx).');
     } catch (err) {
       onError?.(err.message);
-    }
-  };
-
-  const processExcelFile = async (file) => {
-    if (!file) return;
-    setUploadingExcel(true);
-    setExcelPreview(null);
-    try {
-      const res = await api.previewExcelFile(file);
-      setExcelPreview(res);
-    } catch (err) {
-      onError?.(err.message);
-    } finally {
-      setUploadingExcel(false);
-    }
-  };
-
-  const handleConfirmExcelImport = async () => {
-    if (!excelPreview?.rows?.length) return;
-    setSaving(true);
-    try {
-      const res = await api.importStudentsBulk(excelPreview.rows, excelMode);
-      onSuccess?.(
-        `Đã nhập Excel: thêm mới ${res.added}, cập nhật ${res.updated}, bỏ qua ${res.skipped}.`
-      );
-      setExcelOpen(false);
-      setExcelPreview(null);
-      onChanged?.();
-    } catch (err) {
-      onError?.(err.message);
-    } finally {
-      setSaving(false);
     }
   };
 
@@ -211,98 +264,185 @@ export default function StudentsView({ students, settings, period, onChanged, on
   return (
     <div className="space-y-5">
       {/* Header */}
-      <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
-        <div>
+      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div className="min-w-0">
           <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
             Danh sách học sinh
           </h1>
           <p className="text-sm text-slate-500 mt-0.5 tabular-nums">
-            Tổng {students.length} học sinh · Điểm tối đa {settings?.baseScore ?? 100}đ ({periodLabel})
+            Tổng {students.length} học sinh · Điểm tối đa {settings?.baseScore ?? 100}đ ({periodLabel}) · Bấm vào tên để xem hồ sơ
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap lg:flex-nowrap items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={handleDownloadTemplate}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 whitespace-nowrap shrink-0 cursor-pointer"
           >
-            <Download className="w-4 h-4 text-slate-500" />
-            Tải file Excel mẫu (.xlsx)
+            <Download className="w-3.5 h-3.5 text-slate-500" />
+            File mẫu
           </button>
           <button
             type="button"
-            onClick={() => {
-              setExcelPreview(null);
-              setExcelOpen(true);
-            }}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 whitespace-nowrap shrink-0 cursor-pointer"
+            onClick={onOpenSmartImport}
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100 whitespace-nowrap shrink-0 cursor-pointer"
           >
-            <Upload className="w-4 h-4 text-blue-600" />
-            Nhập từ Excel
+            <Upload className="w-3.5 h-3.5" />
+            Nhập file thông minh
           </button>
           <button
             type="button"
             onClick={() => setPasteOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 whitespace-nowrap shrink-0 cursor-pointer"
           >
-            <ClipboardPaste className="w-4 h-4 text-emerald-600" />
+            <ClipboardPaste className="w-3.5 h-3.5 text-emerald-600" />
             Dán nhanh
           </button>
           <button
             type="button"
             onClick={openAddModal}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 whitespace-nowrap shrink-0 cursor-pointer"
           >
-            <UserPlus className="w-4 h-4" />
+            <UserPlus className="w-3.5 h-3.5" />
             Thêm học sinh
           </button>
         </div>
       </div>
 
-      {/* Filters */}
-      <div className="bg-white rounded-xl border border-slate-200 p-4 flex flex-col md:flex-row gap-3">
-        <div className="relative flex-1">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-          <label htmlFor="student-search-input" className="sr-only">
-            Tìm kiếm học sinh tiếng Việt không dấu
-          </label>
-          <input
-            id="student-search-input"
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Tìm theo tên (hỗ trợ không dấu), mã HS, ghi chú..."
-            className="w-full pl-9 pr-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:border-blue-500"
-          />
+      {/* Filters + quick team selection */}
+      <div className="bg-white rounded-xl border border-slate-200 p-4 space-y-3">
+        <div className="flex flex-col md:flex-row gap-3">
+          <div className="relative flex-1">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <label htmlFor="student-search-input" className="sr-only">
+              Tìm kiếm học sinh tiếng Việt không dấu
+            </label>
+            <input
+              id="student-search-input"
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Tìm theo tên (hỗ trợ không dấu), mã HS, tên đăng nhập..."
+              className="w-full pl-9 pr-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:border-blue-500"
+            />
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <select
+              aria-label="Lọc theo Tổ"
+              value={teamFilter}
+              onChange={(e) => setTeamFilter(e.target.value)}
+              className="px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:border-blue-500"
+            >
+              <option value="all">Tất cả các Tổ</option>
+              {TEAM_OPTIONS.map((t) => (
+                <option key={t} value={t}>
+                  {t}
+                </option>
+              ))}
+            </select>
+            <select
+              aria-label="Lọc theo trạng thái điểm"
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              className="px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:border-blue-500"
+            >
+              <option value="all">Mọi trạng thái</option>
+              <option value="good">Tốt</option>
+              <option value="warning">Cần chú ý</option>
+              <option value="danger">Báo động</option>
+            </select>
+          </div>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <select
-            aria-label="Lọc theo Tổ"
-            value={teamFilter}
-            onChange={(e) => setTeamFilter(e.target.value)}
-            className="px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:border-blue-500"
-          >
-            <option value="all">Tất cả các Tổ</option>
-            {TEAM_OPTIONS.map((t) => (
-              <option key={t} value={t}>
-                {t}
-              </option>
-            ))}
-          </select>
-          <select
-            aria-label="Lọc theo trạng thái điểm"
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:border-blue-500"
-          >
-            <option value="all">Mọi trạng thái</option>
-            <option value="good">Tốt</option>
-            <option value="warning">Cần chú ý</option>
-            <option value="danger">Báo động</option>
-          </select>
-        </div>
+
+        {/* Quick select by team */}
+        {students.length > 0 && (
+          <div className="flex flex-wrap items-center gap-1.5 text-xs">
+            <span className="text-slate-500 mr-1">Chọn nhanh:</span>
+            {TEAM_OPTIONS.map((t) => {
+              const members = students.filter((s) => s.team === t);
+              const allSel =
+                members.length > 0 && members.every((s) => selectedIds.includes(s.id));
+              return (
+                <button
+                  key={t}
+                  type="button"
+                  disabled={members.length === 0}
+                  onClick={() => selectByTeam(t)}
+                  className={`px-2.5 py-1 rounded-md border transition-colors cursor-pointer disabled:opacity-40 ${
+                    allSel
+                      ? 'bg-blue-600 text-white border-blue-600 font-medium'
+                      : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                  }`}
+                >
+                  {t} ({members.length})
+                </button>
+              );
+            })}
+            {selectedIds.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setSelectedIds([])}
+                className="px-2 py-1 text-red-600 hover:underline font-medium cursor-pointer"
+              >
+                Bỏ chọn ({selectedIds.length})
+              </button>
+            )}
+          </div>
+        )}
       </div>
+
+      {/* Bulk Action Bar */}
+      {selectedIds.length > 0 && (
+        <div className="bg-blue-50 border border-blue-200 rounded-xl px-4 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <p className="text-sm font-semibold text-blue-900 tabular-nums">
+            Đang chọn {selectedIds.length} học sinh
+          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => onBatchQuickLog?.(selectedIds)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 cursor-pointer"
+            >
+              <Zap className="w-3.5 h-3.5" />
+              Ghi nhận nhanh ({selectedIds.length} HS)
+            </button>
+
+            <div className="inline-flex items-center gap-1 bg-white border border-slate-200 rounded-lg p-1">
+              <select
+                aria-label="Chọn tổ đích"
+                value={bulkTeamTarget}
+                onChange={(e) => setBulkTeamTarget(e.target.value)}
+                className="px-2 py-1 text-xs bg-transparent text-slate-800 focus:outline-none"
+              >
+                {TEAM_OPTIONS.map((t) => (
+                  <option key={t} value={t}>
+                    {t}
+                  </option>
+                ))}
+              </select>
+              <button
+                type="button"
+                disabled={saving}
+                onClick={handleBulkTeamChange}
+                className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-700 bg-slate-100 rounded-md hover:bg-slate-200 cursor-pointer"
+              >
+                <ArrowRightLeft className="w-3 h-3" />
+                Chuyển tổ
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setBulkDeleteOpen(true)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-red-700 bg-white border border-red-200 rounded-lg hover:bg-red-50 cursor-pointer"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+              Xóa hàng loạt ({selectedIds.length})
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Table */}
       <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
@@ -310,11 +450,19 @@ export default function StudentsView({ students, settings, period, onChanged, on
           <table className="w-full text-sm">
             <thead>
               <tr className="text-left text-xs font-medium text-slate-500 bg-slate-50/80 border-b border-slate-200">
-                <th className="py-3 pl-4 pr-2 w-12">STT</th>
+                <th className="py-3 pl-4 pr-2 w-10">
+                  <input
+                    type="checkbox"
+                    aria-label="Chọn tất cả học sinh đang hiển thị"
+                    checked={allFilteredSelected}
+                    onChange={toggleSelectAllFiltered}
+                    className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                  />
+                </th>
+                <th className="py-3 px-2 w-12">STT</th>
                 <th className="py-3 px-2 whitespace-nowrap">Mã HS</th>
                 <th className="py-3 px-2">Họ và tên</th>
                 <th className="py-3 px-2 whitespace-nowrap">Tổ</th>
-                <th className="py-3 px-2 text-right whitespace-nowrap">Điểm gốc</th>
                 <th className="py-3 px-2 text-right whitespace-nowrap">Trừ</th>
                 <th className="py-3 px-2 text-right whitespace-nowrap">Cộng</th>
                 <th className="py-3 px-2 text-right whitespace-nowrap">Tổng</th>
@@ -327,12 +475,13 @@ export default function StudentsView({ students, settings, period, onChanged, on
                 <tr>
                   <td colSpan={10} className="py-12 px-4 text-center text-sm text-slate-500">
                     {students.length === 0
-                      ? 'Danh sách lớp đang trống. Thầy/cô hãy nhập từ Excel, dán nhanh hoặc thêm từng học sinh.'
+                      ? 'Danh sách lớp đang trống. Thầy/cô hãy bấm "Nhập file thông minh", dán nhanh hoặc thêm từng học sinh.'
                       : 'Không có học sinh nào khớp bộ lọc hiện tại.'}
                   </td>
                 </tr>
               ) : (
                 filtered.map((st, idx) => {
+                  const checked = selectedIds.includes(st.id);
                   const statusColor =
                     st.statusCode === 'good'
                       ? 'text-emerald-700'
@@ -340,25 +489,52 @@ export default function StudentsView({ students, settings, period, onChanged, on
                       ? 'text-amber-700'
                       : 'text-red-700';
                   return (
-                    <tr key={st.id} className="hover:bg-slate-50/80 transition-colors">
-                      <td className="py-2.5 pl-4 pr-2 text-slate-400 font-mono text-xs tabular-nums">
+                    <tr
+                      key={st.id}
+                      className={`transition-colors ${
+                        checked ? 'bg-blue-50/50' : 'hover:bg-slate-50/80'
+                      }`}
+                    >
+                      <td className="py-2.5 pl-4 pr-2">
+                        <input
+                          type="checkbox"
+                          aria-label={`Chọn học sinh ${st.fullName}`}
+                          checked={checked}
+                          onChange={() => toggleSelectOne(st.id)}
+                          className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                        />
+                      </td>
+                      <td className="py-2.5 px-2 text-slate-400 font-mono text-xs tabular-nums">
                         {idx + 1}
                       </td>
                       <td className="py-2.5 px-2 text-slate-600 font-mono text-xs tabular-nums whitespace-nowrap">
                         {st.studentCode}
                       </td>
                       <td className="py-2.5 px-2">
-                        <p className="font-medium text-slate-900">{st.fullName}</p>
-                        {(st.gender || st.note) && (
-                          <p className="text-xs text-slate-500">
-                            {[st.gender, st.note].filter(Boolean).join(' · ')}
+                        <button
+                          type="button"
+                          onClick={() => onViewProfile?.(st)}
+                          className="text-left font-medium text-slate-900 hover:text-blue-700 hover:underline cursor-pointer"
+                        >
+                          {st.fullName}
+                        </button>
+                        {(st.username || st.gender || st.note || st.hasPassword) && (
+                          <p className="text-xs text-slate-500 flex flex-wrap items-center gap-x-2">
+                            {st.username && <span className="font-mono">{st.username}</span>}
+                            {st.hasPassword && (
+                              <span
+                                title="Mật khẩu đã mã hóa"
+                                className="inline-flex items-center gap-0.5 text-emerald-700"
+                              >
+                                <Lock className="w-3 h-3" />
+                              </span>
+                            )}
+                            {st.gender && <span>{st.gender}</span>}
+                            {st.note && <span>{st.note}</span>}
                           </p>
                         )}
                       </td>
                       <td className="py-2.5 px-2 text-slate-700 whitespace-nowrap">{st.team}</td>
-                      <td className="py-2.5 px-2 text-right text-slate-500 font-mono tabular-nums">
-                        {st.baseScore}
-                      </td>
                       <td
                         className={`py-2.5 px-2 text-right font-mono tabular-nums ${
                           st.penaltyPoints > 0 ? 'text-red-600 font-semibold' : 'text-slate-300'
@@ -500,23 +676,38 @@ export default function StudentsView({ students, settings, period, onChanged, on
             </div>
           </div>
 
-          <div>
-            <label htmlFor="st-note" className="block text-xs font-medium text-slate-700 mb-1">
-              Ghi chú
-            </label>
-            <input
-              id="st-note"
-              type="text"
-              value={formData.note}
-              onChange={(e) => setFormData((p) => ({ ...p, note: e.target.value }))}
-              placeholder="VD: Tổ trưởng, Lớp phó..."
-              className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:border-blue-500"
-            />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label htmlFor="st-username" className="block text-xs font-medium text-slate-700 mb-1">
+                Tên đăng nhập (nếu có)
+              </label>
+              <input
+                id="st-username"
+                type="text"
+                value={formData.username}
+                onChange={(e) => setFormData((p) => ({ ...p, username: e.target.value }))}
+                placeholder="VD: buiquocanh1230"
+                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg font-mono focus:border-blue-500"
+              />
+            </div>
+            <div>
+              <label htmlFor="st-note" className="block text-xs font-medium text-slate-700 mb-1">
+                Ghi chú
+              </label>
+              <input
+                id="st-note"
+                type="text"
+                value={formData.note}
+                onChange={(e) => setFormData((p) => ({ ...p, note: e.target.value }))}
+                placeholder="VD: Tổ trưởng, Lớp phó..."
+                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:border-blue-500"
+              />
+            </div>
           </div>
         </form>
       </Modal>
 
-      {/* Delete Confirm Modal */}
+      {/* Single Delete Confirm Modal */}
       <Modal
         isOpen={Boolean(deleteTarget)}
         onClose={() => setDeleteTarget(null)}
@@ -548,163 +739,36 @@ export default function StudentsView({ students, settings, period, onChanged, on
         </p>
       </Modal>
 
-      {/* Excel Import Preview Modal */}
+      {/* Bulk Delete Confirm Modal */}
       <Modal
-        isOpen={excelOpen}
-        onClose={() => setExcelOpen(false)}
-        title="Nhập danh sách học sinh từ Excel"
-        subtitle="Hỗ trợ tệp .xlsx, .xls, .csv. Hệ thống tự động nhận diện tên cột linh hoạt."
-        size="xl"
+        isOpen={bulkDeleteOpen}
+        onClose={() => setBulkDeleteOpen(false)}
+        title="Xác nhận xóa hàng loạt học sinh"
+        size="sm"
         footer={
           <>
             <button
               type="button"
-              onClick={() => setExcelOpen(false)}
+              onClick={() => setBulkDeleteOpen(false)}
               className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 cursor-pointer"
             >
-              Đóng
+              Hủy
             </button>
-            {excelPreview && (
-              <button
-                type="button"
-                disabled={saving}
-                onClick={handleConfirmExcelImport}
-                className="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 disabled:opacity-50 cursor-pointer"
-              >
-                {saving ? 'Đang lưu...' : `Xác nhận nhập (${excelPreview.validCount} dòng)`}
-              </button>
-            )}
+            <button
+              type="button"
+              disabled={saving}
+              onClick={handleBulkDelete}
+              className="px-4 py-2 text-sm font-semibold text-white bg-red-600 rounded-lg hover:bg-red-700 disabled:opacity-50 cursor-pointer"
+            >
+              {saving ? 'Đang xóa...' : `Xóa ${selectedIds.length} học sinh`}
+            </button>
           </>
         }
       >
-        <div className="space-y-4">
-          {/* Dropzone */}
-          <div
-            onDragOver={(e) => {
-              e.preventDefault();
-              setDragActive(true);
-            }}
-            onDragLeave={() => setDragActive(false)}
-            onDrop={(e) => {
-              e.preventDefault();
-              setDragActive(false);
-              const f = e.dataTransfer?.files?.[0];
-              if (f) processExcelFile(f);
-            }}
-            className={`border-2 border-dashed rounded-xl p-6 text-center transition-colors ${
-              dragActive
-                ? 'border-blue-500 bg-blue-50'
-                : 'border-slate-300 bg-slate-50/70 hover:border-slate-400'
-            }`}
-          >
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept=".xlsx,.xls,.csv"
-              className="hidden"
-              onChange={(e) => {
-                const f = e.target.files?.[0];
-                if (f) processExcelFile(f);
-                e.target.value = '';
-              }}
-            />
-            <Upload className="w-7 h-7 text-slate-400 mx-auto mb-2" />
-            <p className="text-sm font-medium text-slate-800">
-              {uploadingExcel
-                ? 'Đang đọc tệp Excel...'
-                : 'Kéo thả tệp Excel (.xlsx, .xls, .csv) vào đây'}
-            </p>
-            <p className="text-xs text-slate-500 mt-1 mb-3">
-              Cột nhận diện: Mã HS, Họ và tên, Tổ, Giới tính, Ghi chú (không phân biệt hoa/thường)
-            </p>
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              className="px-4 py-2 text-xs font-semibold text-blue-700 bg-white border border-blue-200 rounded-lg hover:bg-blue-50 cursor-pointer"
-            >
-              Chọn tệp từ máy
-            </button>
-          </div>
-
-          {excelPreview && (
-            <div className="space-y-3">
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-sm">
-                <p className="text-slate-700">
-                  Tệp <span className="font-semibold">{excelPreview.fileName}</span> ·{' '}
-                  <span className="font-semibold text-emerald-700">
-                    {excelPreview.validCount} dòng hợp lệ
-                  </span>
-                  {excelPreview.duplicateCount > 0 && (
-                    <>
-                      {' '}
-                      ·{' '}
-                      <span className="font-semibold text-amber-700 inline-flex items-center gap-1">
-                        <AlertCircle className="w-3.5 h-3.5" />
-                        {excelPreview.duplicateCount} dòng trùng tên/mã HS
-                      </span>
-                    </>
-                  )}
-                </p>
-
-                {excelPreview.duplicateCount > 0 && (
-                  <div className="flex items-center gap-3 text-xs">
-                    <label className="inline-flex items-center gap-1.5 cursor-pointer">
-                      <input
-                        type="radio"
-                        name="excel-dup-mode"
-                        checked={excelMode === 'skip'}
-                        onChange={() => setExcelMode('skip')}
-                      />
-                      Bỏ qua trùng
-                    </label>
-                    <label className="inline-flex items-center gap-1.5 cursor-pointer">
-                      <input
-                        type="radio"
-                        name="excel-dup-mode"
-                        checked={excelMode === 'overwrite'}
-                        onChange={() => setExcelMode('overwrite')}
-                      />
-                      Ghi đè
-                    </label>
-                  </div>
-                )}
-              </div>
-
-              <div className="border border-slate-200 rounded-lg overflow-hidden max-h-72 overflow-y-auto">
-                <table className="w-full text-xs">
-                  <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 sticky top-0">
-                    <tr>
-                      <th className="py-2 px-3 text-left">Dòng</th>
-                      <th className="py-2 px-3 text-left">Mã HS</th>
-                      <th className="py-2 px-3 text-left">Họ và tên</th>
-                      <th className="py-2 px-3 text-left">Tổ</th>
-                      <th className="py-2 px-3 text-left">Giới tính</th>
-                      <th className="py-2 px-3 text-left">Kiểm tra</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {excelPreview.rows.map((r, i) => (
-                      <tr key={i} className={r.isDuplicate ? 'bg-amber-50/70' : 'bg-white'}>
-                        <td className="py-2 px-3 font-mono text-slate-400">{r.rowIndex}</td>
-                        <td className="py-2 px-3 font-mono">{r.studentCode || '(tự sinh)'}</td>
-                        <td className="py-2 px-3 font-medium text-slate-900">{r.fullName}</td>
-                        <td className="py-2 px-3">{r.team}</td>
-                        <td className="py-2 px-3">{r.gender || '—'}</td>
-                        <td className="py-2 px-3">
-                          {r.isDuplicate ? (
-                            <span className="text-amber-700 font-medium">{r.duplicateReason}</span>
-                          ) : (
-                            <span className="text-emerald-700 font-medium">Hợp lệ</span>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          )}
-        </div>
+        <p className="text-sm text-slate-600 leading-relaxed">
+          Thầy/cô sắp xóa <span className="font-semibold text-red-700">{selectedIds.length}</span> học sinh đã chọn
+          cùng toàn bộ lịch sử vi phạm / khen thưởng của các em này. Thao tác này không thể hoàn tác.
+        </p>
       </Modal>
 
       {/* Paste Quick Import Modal */}

@@ -49,7 +49,7 @@ export function exportTemplate(req, res) {
 }
 
 export function exportReport(req, res) {
-  const db = readDB();
+  const db = readDB(req);
   const period = ['week', 'month', 'semester', 'all'].includes(req.query?.period)
     ? String(req.query.period)
     : 'week';

@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import {
   Search,
   Check,
@@ -43,6 +43,8 @@ export default function QuickLogView({
   rules,
   records = [],
   settings,
+  preselectedStudentIds = [],
+  onClearPreselected,
   onRecordsCreated,
   onRecordDeleted,
   onError,
@@ -59,6 +61,13 @@ export default function QuickLogView({
   const [quickText, setQuickText] = useState('');
   const [parsing, setParsing] = useState(false);
   const [parsedResult, setParsedResult] = useState(null);
+
+  useEffect(() => {
+    if (Array.isArray(preselectedStudentIds) && preselectedStudentIds.length > 0) {
+      setSelectedIds(preselectedStudentIds);
+      onClearPreselected?.();
+    }
+  }, [preselectedStudentIds, onClearPreselected]);
 
   const filteredStudents = useMemo(() => {
     const nq = normalizeText(search);

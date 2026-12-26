@@ -9,6 +9,15 @@ import {
   mapExcelHeaders,
 } from '../utils/logic.js';
 
+function sanitizeStudent(student) {
+  if (!student) return student;
+  const { passwordHash, password, ...rest } = student;
+  return {
+    ...rest,
+    hasPassword: Boolean(student.hasPassword || passwordHash || password),
+  };
+}
+
 function generateNextCode(existingStudents) {
   let maxNum = 0;
   for (const s of existingStudents) {
@@ -22,10 +31,10 @@ function generateNextCode(existingStudents) {
 }
 
 export function listStudents(req, res) {
-  const db = readDB();
+  const db = readDB(req);
   const { q = '', team = '', status = '', period = 'week' } = req.query;
   const periodRecords = filterRecordsByPeriod(db.records, String(period));
-  let scored = computeStudentScores(db.students, periodRecords, db.settings);
+  let scored = computeStudentScores(db.students.map(sanitizeStudent), periodRecords, db.settings);
 
   if (q) {
     scored = scored.filter((s) => matchesStudentQuery(s, String(q)));
@@ -58,7 +67,7 @@ export function listStudents(req, res) {
 }
 
 export function createStudent(req, res) {
-  const db = readDB();
+  const db = readDB(req);
   const fullName = String(req.body?.fullName || '').trim();
   if (!fullName) {
     return res.status(400).json({ error: 'Họ và tên học sinh không được để trống.' });
@@ -67,6 +76,7 @@ export function createStudent(req, res) {
   const team = normalizeTeamName(req.body?.team || 'Tổ 1');
   const gender = String(req.body?.gender || '').trim();
   const note = String(req.body?.note || '').trim();
+  const username = String(req.body?.username || '').trim();
 
   const dupCode = db.students.some(
     (s) => s.studentCode && normalizeVietnamese(s.studentCode) === normalizeVietnamese(studentCode)
@@ -79,17 +89,19 @@ export function createStudent(req, res) {
     id: createId('hs'),
     studentCode,
     fullName,
+    username,
+    hasPassword: false,
     team,
     gender,
     note,
   };
   db.students.push(newStudent);
   writeDB(db);
-  res.status(201).json({ student: newStudent });
+  res.status(201).json({ student: sanitizeStudent(newStudent) });
 }
 
 export function updateStudent(req, res) {
-  const db = readDB();
+  const db = readDB(req);
   const { id } = req.params;
   const idx = db.students.findIndex((s) => s.id === id);
   if (idx === -1) {
@@ -106,6 +118,7 @@ export function updateStudent(req, res) {
   const team = req.body?.team !== undefined ? normalizeTeamName(req.body.team) : existing.team;
   const gender = req.body?.gender !== undefined ? String(req.body.gender).trim() : existing.gender;
   const note = req.body?.note !== undefined ? String(req.body.note).trim() : existing.note;
+  const username = req.body?.username !== undefined ? String(req.body.username).trim() : existing.username || '';
 
   if (studentCode) {
     const dupCode = db.students.some(
@@ -119,7 +132,7 @@ export function updateStudent(req, res) {
     }
   }
 
-  const updated = { ...existing, studentCode, fullName, team, gender, note };
+  const updated = { ...existing, studentCode, fullName, username, team, gender, note };
   db.students[idx] = updated;
 
   // Keep record snapshots in sync for display consistency
@@ -131,11 +144,11 @@ export function updateStudent(req, res) {
   }
 
   writeDB(db);
-  res.json({ student: updated });
+  res.json({ student: sanitizeStudent(updated) });
 }
 
 export function deleteStudent(req, res) {
-  const db = readDB();
+  const db = readDB(req);
   const { id } = req.params;
   const idx = db.students.findIndex((s) => s.id === id);
   if (idx === -1) {
@@ -145,7 +158,58 @@ export function deleteStudent(req, res) {
   const [removed] = db.students.splice(idx, 1);
   db.records = db.records.filter((r) => r.studentId !== id);
   writeDB(db);
-  res.json({ deleted: removed });
+  res.json({ deleted: sanitizeStudent(removed) });
+}
+
+export function bulkDeleteStudents(req, res) {
+  const db = readDB(req);
+  const rawIds = Array.isArray(req.body?.ids) ? req.body.ids.map(String) : [];
+  if (rawIds.length === 0) {
+    return res.status(400).json({ error: 'Vui lòng chọn ít nhất một học sinh để xóa.' });
+  }
+  const idSet = new Set(rawIds);
+  const beforeStudents = db.students.length;
+  const beforeRecords = db.records.length;
+
+  db.students = db.students.filter((s) => !idSet.has(s.id));
+  db.records = db.records.filter((r) => !idSet.has(r.studentId));
+
+  const deletedCount = beforeStudents - db.students.length;
+  const deletedRecordsCount = beforeRecords - db.records.length;
+
+  writeDB(db);
+  res.json({
+    ok: true,
+    deletedCount,
+    deletedRecordsCount,
+    total: db.students.length,
+  });
+}
+
+export function bulkUpdateTeam(req, res) {
+  const db = readDB(req);
+  const rawIds = Array.isArray(req.body?.ids) ? req.body.ids.map(String) : [];
+  const team = normalizeTeamName(req.body?.team || 'Tổ 1');
+  if (rawIds.length === 0) {
+    return res.status(400).json({ error: 'Vui lòng chọn ít nhất một học sinh.' });
+  }
+  const idSet = new Set(rawIds);
+  let updatedCount = 0;
+
+  for (const s of db.students) {
+    if (idSet.has(s.id)) {
+      s.team = team;
+      updatedCount += 1;
+    }
+  }
+  for (const r of db.records) {
+    if (idSet.has(r.studentId)) {
+      r.team = team;
+    }
+  }
+
+  writeDB(db);
+  res.json({ ok: true, updatedCount, team });
 }
 
 /**
@@ -169,7 +233,7 @@ export function previewExcelUpload(req, res) {
       return res.status(400).json({ error: 'Tệp Excel trống hoặc không có dòng dữ liệu hợp lệ.' });
     }
 
-    const db = readDB();
+    const db = readDB(req);
     const existingCodes = new Set(
       db.students.map((s) => normalizeVietnamese(s.studentCode)).filter(Boolean)
     );
@@ -233,7 +297,7 @@ export function previewExcelUpload(req, res) {
  * mode: 'skip' | 'overwrite'
  */
 export function bulkImportStudents(req, res) {
-  const db = readDB();
+  const db = readDB(req);
   const rows = Array.isArray(req.body?.rows) ? req.body.rows : [];
   const mode = req.body?.mode === 'overwrite' ? 'overwrite' : 'skip';
 
@@ -293,6 +357,8 @@ export function bulkImportStudents(req, res) {
       id: createId('hs'),
       studentCode: rawCode || generateNextCode(db.students),
       fullName,
+      username: '',
+      hasPassword: false,
       team,
       gender,
       note,
@@ -300,6 +366,7 @@ export function bulkImportStudents(req, res) {
     added += 1;
   }
 
+  db.hasDemoData = false;
   writeDB(db);
   res.json({ added, updated, skipped, total: db.students.length });
 }

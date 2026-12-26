@@ -7,7 +7,7 @@ import {
 } from '../utils/logic.js';
 
 export function listRecords(req, res) {
-  const db = readDB();
+  const db = readDB(req);
   const {
     period = 'all',
     team = 'all',
@@ -63,7 +63,7 @@ export function listRecords(req, res) {
 }
 
 export function createRecords(req, res) {
-  const db = readDB();
+  const db = readDB(req);
   const rawIds = Array.isArray(req.body?.studentIds)
     ? req.body.studentIds
     : req.body?.studentId
@@ -116,14 +116,14 @@ export function createRecords(req, res) {
 }
 
 export function parseQuickInput(req, res) {
-  const db = readDB();
+  const db = readDB(req);
   const text = String(req.body?.text || '');
   const result = parseQuickCommand(text, db.students, db.rules);
   res.json(result);
 }
 
 export function updateRecord(req, res) {
-  const db = readDB();
+  const db = readDB(req);
   const { id } = req.params;
   const idx = db.records.findIndex((r) => r.id === id);
   if (idx === -1) {
@@ -170,7 +170,7 @@ export function updateRecord(req, res) {
 }
 
 export function deleteRecord(req, res) {
-  const db = readDB();
+  const db = readDB(req);
   const { id } = req.params;
   const idx = db.records.findIndex((r) => r.id === id);
   if (idx === -1) {
@@ -181,8 +181,22 @@ export function deleteRecord(req, res) {
   res.json({ deleted: removed });
 }
 
+export function bulkDeleteRecords(req, res) {
+  const db = readDB(req);
+  const ids = Array.isArray(req.body?.ids) ? req.body.ids.map(String) : [];
+  if (ids.length === 0) {
+    return res.status(400).json({ error: 'Vui lòng chọn ít nhất một bản ghi để xóa.' });
+  }
+  const idSet = new Set(ids);
+  const before = db.records.length;
+  db.records = db.records.filter((r) => !idSet.has(r.id));
+  const deletedCount = before - db.records.length;
+  writeDB(db);
+  res.json({ ok: true, deletedCount, total: db.records.length });
+}
+
 export function undoBatchRecords(req, res) {
-  const db = readDB();
+  const db = readDB(req);
   const ids = Array.isArray(req.body?.ids) ? req.body.ids.map(String) : [];
   if (ids.length === 0) {
     return res.status(400).json({ error: 'Thiếu danh sách bản ghi cần hoàn tác.' });
