@@ -1,4 +1,11 @@
-import { readRootDB, writeRootDB, createId, getAuthUser, createDefaultRules } from '../data/store.js';
+import {
+  readRootDB,
+  writeRootDB,
+  createId,
+  getAuthUser,
+  createDefaultRules,
+  SESSION_TTL_MS,
+} from '../data/store.js';
 import {
   hashPassword,
   verifyPassword,
@@ -19,14 +26,38 @@ function sanitizeUser(user) {
   };
 }
 
-function setSessionCookie(req, res, token) {
+function pruneExpiredSessions(root) {
+  if (!root.sessions || typeof root.sessions !== 'object') {
+    root.sessions = {};
+    return;
+  }
+  const now = Date.now();
+  for (const [k, s] of Object.entries(root.sessions)) {
+    const t = Date.parse(s?.createdAt || '');
+    if (!Number.isFinite(t) || now - t > SESSION_TTL_MS) {
+      delete root.sessions[k];
+    }
+  }
+}
+
+function getCookieOptions(req) {
   const isSecure = Boolean(req?.secure || req?.headers?.['x-forwarded-proto'] === 'https');
-  res.cookie('nn_session', token, {
+  const opts = {
     httpOnly: true,
     sameSite: isSecure ? 'none' : 'lax',
     secure: isSecure,
     path: '/',
-    maxAge: 1000 * 60 * 60 * 24 * 14,
+  };
+  if (isSecure) {
+    opts.partitioned = true;
+  }
+  return opts;
+}
+
+function setSessionCookie(req, res, token) {
+  res.cookie('nn_session', token, {
+    ...getCookieOptions(req),
+    maxAge: SESSION_TTL_MS,
   });
 }
 
@@ -108,6 +139,7 @@ export function registerAccount(req, res) {
     root.classes.push(createdClass);
   }
 
+  pruneExpiredSessions(root);
   const token = generateSessionToken();
   root.sessions[hashSessionToken(token)] = {
     userId: user.id,
@@ -149,6 +181,7 @@ export function loginAccount(req, res) {
     return res.status(401).json({ error: 'Sai email/tên đăng nhập hoặc mật khẩu.' });
   }
 
+  pruneExpiredSessions(root);
   const token = generateSessionToken();
   root.sessions[hashSessionToken(token)] = {
     userId: user.id,
@@ -170,7 +203,6 @@ export function logoutAccount(req, res) {
       writeRootDB(root);
     }
   }
-  const isSecure = Boolean(req?.secure || req?.headers?.['x-forwarded-proto'] === 'https');
-  res.clearCookie('nn_session', { path: '/', sameSite: isSecure ? 'none' : 'lax', secure: isSecure });
+  res.clearCookie('nn_session', getCookieOptions(req));
   res.json({ ok: true });
 }

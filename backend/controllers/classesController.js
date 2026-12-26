@@ -25,8 +25,16 @@ function summarizeClass(cls) {
 
 export function listClasses(req, res) {
   const root = readRootDB();
-  const classes = getAccessibleClasses(root, req).map(summarizeClass);
-  res.json({ classes, activeClassId: root.activeClassId });
+  const accessible = getAccessibleClasses(root, req);
+  const classes = accessible.map(summarizeClass);
+  const user = getAuthUser(root, req);
+  const preferredId =
+    accessible.find((c) => user && c.ownerId === user.id && c.id === root.activeClassId)?.id ||
+    accessible.find((c) => user && c.ownerId === user.id)?.id ||
+    accessible.find((c) => c.id === root.activeClassId)?.id ||
+    accessible[0]?.id ||
+    '';
+  res.json({ classes, activeClassId: preferredId });
 }
 
 export function createClass(req, res) {
@@ -64,7 +72,9 @@ export function createClass(req, res) {
   };
 
   root.classes.push(newClass);
-  root.activeClassId = newClass.id;
+  if (!user) {
+    root.activeClassId = newClass.id;
+  }
   writeRootDB(root);
 
   res.status(201).json({ classInfo: summarizeClass(newClass) });
@@ -116,10 +126,18 @@ export function deleteClass(req, res) {
   }
 
   root.classes.splice(idx, 1);
+  const remaining = getAccessibleClasses(root, req);
+  let nextActiveId =
+    remaining.find((c) => user && c.ownerId === user.id)?.id ||
+    remaining.find((c) => c.id === root.activeClassId)?.id ||
+    remaining[0]?.id ||
+    '';
   if (root.activeClassId === id) {
-    const remaining = getAccessibleClasses(root, req);
-    root.activeClassId = remaining[0]?.id || root.classes[0]?.id;
+    root.activeClassId = remaining.find((c) => c.ownerId === null)?.id || remaining[0]?.id || root.classes[0]?.id;
+    if (!user) {
+      nextActiveId = root.activeClassId;
+    }
   }
   writeRootDB(root);
-  res.json({ ok: true, activeClassId: root.activeClassId });
+  res.json({ ok: true, activeClassId: nextActiveId });
 }

@@ -225,8 +225,11 @@ export function writeRootDB(root) {
   return root;
 }
 
+export const SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 14; // 14 days
+
 /**
  * Resolve authenticated user (or null) from request token/cookie.
+ * Automatically rejects expired sessions.
  */
 export function getAuthUser(root, req) {
   const token = extractTokenFromRequest(req);
@@ -234,6 +237,10 @@ export function getAuthUser(root, req) {
   const hashed = hashSessionToken(token);
   const sess = root.sessions?.[hashed];
   if (!sess) return null;
+  const createdMs = Date.parse(sess.createdAt || '');
+  if (Number.isFinite(createdMs) && Date.now() - createdMs > SESSION_TTL_MS) {
+    return null;
+  }
   return root.users.find((u) => u.id === sess.userId) || null;
 }
 

@@ -12,6 +12,7 @@ import {
   LogIn,
   LogOut,
   Settings2,
+  UserCheck,
 } from 'lucide-react';
 import { api, setApiActiveClassId, setApiAuthToken } from './services/api.js';
 import { PERIOD_OPTIONS, downloadFileFromUrl } from './utils/formatters.js';
@@ -477,10 +478,14 @@ export default function App() {
                 setAuthInitialMode('login');
                 setAuthOpen(true);
               }}
-              aria-label="Tài khoản giáo viên"
-              className="md:hidden p-1.5 rounded-lg text-slate-700 bg-slate-100 border border-slate-200 shrink-0 cursor-pointer"
+              aria-label={authUser ? `Tài khoản ${authUser.fullName}` : 'Tài khoản giáo viên'}
+              className={`md:hidden p-1.5 rounded-lg border shrink-0 cursor-pointer ${
+                authUser
+                  ? 'text-emerald-700 bg-emerald-50 border-emerald-200'
+                  : 'text-slate-700 bg-slate-100 border-slate-200'
+              }`}
             >
-              <LogIn className="w-4 h-4" />
+              {authUser ? <UserCheck className="w-4 h-4" /> : <LogIn className="w-4 h-4" />}
             </button>
 
             {/* Compact select on mobile to prevent title truncation */}
@@ -670,8 +675,11 @@ export default function App() {
       <AuthModal
         isOpen={authOpen}
         initialMode={authInitialMode}
+        authUser={authUser}
+        classCount={classes.length}
         onClose={() => setAuthOpen(false)}
         onAuthenticated={handleAuthenticated}
+        onLogout={handleLogout}
       />
 
       <ClassManagerModal
