@@ -19,11 +19,12 @@ function sanitizeUser(user) {
   };
 }
 
-function setSessionCookie(res, token) {
+function setSessionCookie(req, res, token) {
+  const isSecure = Boolean(req?.secure || req?.headers?.['x-forwarded-proto'] === 'https');
   res.cookie('nn_session', token, {
     httpOnly: true,
-    sameSite: 'none',
-    secure: true,
+    sameSite: isSecure ? 'none' : 'lax',
+    secure: isSecure,
     path: '/',
     maxAge: 1000 * 60 * 60 * 24 * 14,
   });
@@ -37,16 +38,24 @@ export function getMe(req, res) {
 
 export function registerAccount(req, res) {
   const root = readRootDB();
-  const username = String(req.body?.username || '').trim().toLowerCase();
+  const email = String(req.body?.email || '').trim().toLowerCase();
+  const rawUsername = String(req.body?.username || '').trim().toLowerCase();
   const password = String(req.body?.password || '');
   const fullName = String(req.body?.fullName || '').trim();
-  const email = String(req.body?.email || '').trim().toLowerCase();
   const initialClassName = String(req.body?.className || '').trim();
+  const schoolYear = String(req.body?.schoolYear || DEFAULT_SETTINGS.schoolYear).trim();
 
   if (!fullName) {
     return res.status(400).json({ error: 'Vui lòng nhập họ và tên giáo viên.' });
   }
-  if (!/^[a-z0-9_.-]{3,32}$/.test(username)) {
+  if (!email && !rawUsername) {
+    return res.status(400).json({ error: 'Vui lòng nhập email hoặc tên đăng nhập.' });
+  }
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return res.status(400).json({ error: 'Email không hợp lệ.' });
+  }
+  const username = rawUsername || email;
+  if (rawUsername && !/^[a-z0-9_.-]{3,32}$/.test(rawUsername)) {
     return res.status(400).json({
       error: 'Tên đăng nhập gồm 3-32 ký tự chữ thường không dấu, số hoặc dấu . _ -',
     });
@@ -55,9 +64,17 @@ export function registerAccount(req, res) {
     return res.status(400).json({ error: 'Mật khẩu phải có ít nhất 6 ký tự.' });
   }
 
-  const exists = root.users.some((u) => u.username === username);
+  const exists = root.users.some(
+    (u) =>
+      (email && String(u.email || '').toLowerCase() === email) ||
+      String(u.username || '').toLowerCase() === username
+  );
   if (exists) {
-    return res.status(409).json({ error: `Tên đăng nhập "${username}" đã được sử dụng.` });
+    return res.status(409).json({
+      error: email
+        ? `Email "${email}" đã được đăng ký.`
+        : `Tên đăng nhập "${username}" đã được sử dụng.`,
+    });
   }
 
   const user = {
@@ -79,6 +96,7 @@ export function registerAccount(req, res) {
       settings: {
         ...DEFAULT_SETTINGS,
         className: initialClassName,
+        schoolYear: schoolYear || DEFAULT_SETTINGS.schoolYear,
         teacherName: fullName,
       },
       hasDemoData: false,
@@ -96,27 +114,39 @@ export function registerAccount(req, res) {
     createdAt: new Date().toISOString(),
   };
   writeRootDB(root);
-  setSessionCookie(res, token);
+  setSessionCookie(req, res, token);
 
   res.status(201).json({
     user: sanitizeUser(user),
     token,
     createdClassId: createdClass ? createdClass.id : null,
+    createdClass: createdClass
+      ? {
+          id: createdClass.id,
+          className: createdClass.settings.className,
+          schoolYear: createdClass.settings.schoolYear,
+          teacherName: createdClass.settings.teacherName,
+        }
+      : null,
   });
 }
 
 export function loginAccount(req, res) {
   const root = readRootDB();
-  const username = String(req.body?.username || '').trim().toLowerCase();
+  const identifier = String(req.body?.email || req.body?.username || '').trim().toLowerCase();
   const password = String(req.body?.password || '');
 
-  if (!username || !password) {
-    return res.status(400).json({ error: 'Vui lòng nhập tên đăng nhập và mật khẩu.' });
+  if (!identifier || !password) {
+    return res.status(400).json({ error: 'Vui lòng nhập email/tên đăng nhập và mật khẩu.' });
   }
 
-  const user = root.users.find((u) => u.username === username);
+  const user = root.users.find(
+    (u) =>
+      String(u.username || '').toLowerCase() === identifier ||
+      (u.email && String(u.email || '').toLowerCase() === identifier)
+  );
   if (!user || !verifyPassword(password, user.passwordHash)) {
-    return res.status(401).json({ error: 'Sai tên đăng nhập hoặc mật khẩu.' });
+    return res.status(401).json({ error: 'Sai email/tên đăng nhập hoặc mật khẩu.' });
   }
 
   const token = generateSessionToken();
@@ -125,7 +155,7 @@ export function loginAccount(req, res) {
     createdAt: new Date().toISOString(),
   };
   writeRootDB(root);
-  setSessionCookie(res, token);
+  setSessionCookie(req, res, token);
 
   res.json({ user: sanitizeUser(user), token });
 }
@@ -140,6 +170,7 @@ export function logoutAccount(req, res) {
       writeRootDB(root);
     }
   }
-  res.clearCookie('nn_session', { path: '/', sameSite: 'none', secure: true });
+  const isSecure = Boolean(req?.secure || req?.headers?.['x-forwarded-proto'] === 'https');
+  res.clearCookie('nn_session', { path: '/', sameSite: isSecure ? 'none' : 'lax', secure: isSecure });
   res.json({ ok: true });
 }

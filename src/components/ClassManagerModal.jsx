@@ -41,9 +41,10 @@ export default function ClassManagerModal({
         schoolYear: newYear.trim() || '2025 - 2026',
         baseScore: Number(newBaseScore) || 100,
       });
+      const created = res?.classInfo || res?.classItem;
       setNewName('');
-      onSuccess?.(`Đã tạo lớp "${res.classItem.className}".`);
-      await onClassesChanged?.(res.classItem.id);
+      onSuccess?.(`Đã tạo lớp "${created?.className || newName.trim()}".`);
+      await onClassesChanged?.(created?.id || '');
     } catch (err) {
       onError?.(err.message);
     } finally {
