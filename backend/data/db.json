@@ -1,0 +1,638 @@
+{
+  "settings": {
+    "className": "Lớp 10A1",
+    "schoolYear": "2026 - 2027",
+    "teacherName": "Cô Nguyễn Thu Hà",
+    "baseScore": 100,
+    "warningThreshold": 90,
+    "dangerThreshold": 80,
+    "defaultPeriod": "week"
+  },
+  "hasDemoData": true,
+  "students": [
+    {
+      "id": "hs_01",
+      "studentCode": "HS001",
+      "fullName": "Nguyễn Minh An",
+      "team": "Tổ 1",
+      "gender": "Nam",
+      "note": "Tổ trưởng Tổ 1"
+    },
+    {
+      "id": "hs_02",
+      "studentCode": "HS002",
+      "fullName": "Trần Thị Bảo Bình",
+      "team": "Tổ 1",
+      "gender": "Nữ",
+      "note": "Lớp phó học tập"
+    },
+    {
+      "id": "hs_03",
+      "studentCode": "HS003",
+      "fullName": "Lê Hoàng Chi",
+      "team": "Tổ 1",
+      "gender": "Nữ",
+      "note": ""
+    },
+    {
+      "id": "hs_04",
+      "studentCode": "HS004",
+      "fullName": "Phạm Quốc Dũng",
+      "team": "Tổ 1",
+      "gender": "Nam",
+      "note": ""
+    },
+    {
+      "id": "hs_05",
+      "studentCode": "HS005",
+      "fullName": "Hoàng Gia Huy",
+      "team": "Tổ 2",
+      "gender": "Nam",
+      "note": "Tổ trưởng Tổ 2"
+    },
+    {
+      "id": "hs_06",
+      "studentCode": "HS006",
+      "fullName": "Vũ Ngọc Hân",
+      "team": "Tổ 2",
+      "gender": "Nữ",
+      "note": ""
+    },
+    {
+      "id": "hs_07",
+      "studentCode": "HS007",
+      "fullName": "Đặng Tuấn Kiệt",
+      "team": "Tổ 2",
+      "gender": "Nam",
+      "note": "Cần nhắc nhở giờ giấc"
+    },
+    {
+      "id": "hs_08",
+      "studentCode": "HS008",
+      "fullName": "Bùi Phương Linh",
+      "team": "Tổ 2",
+      "gender": "Nữ",
+      "note": ""
+    },
+    {
+      "id": "hs_09",
+      "studentCode": "HS009",
+      "fullName": "Đỗ Đức Minh",
+      "team": "Tổ 3",
+      "gender": "Nam",
+      "note": "Tổ trưởng Tổ 3"
+    },
+    {
+      "id": "hs_10",
+      "studentCode": "HS010",
+      "fullName": "Ngô Thảo My",
+      "team": "Tổ 3",
+      "gender": "Nữ",
+      "note": "Lớp trưởng"
+    },
+    {
+      "id": "hs_11",
+      "studentCode": "HS011",
+      "fullName": "Dương Khôi Nguyên",
+      "team": "Tổ 3",
+      "gender": "Nam",
+      "note": ""
+    },
+    {
+      "id": "hs_12",
+      "studentCode": "HS012",
+      "fullName": "Phan Quỳnh Như",
+      "team": "Tổ 3",
+      "gender": "Nữ",
+      "note": ""
+    },
+    {
+      "id": "hs_13",
+      "studentCode": "HS013",
+      "fullName": "Lý Thanh Phong",
+      "team": "Tổ 4",
+      "gender": "Nam",
+      "note": "Tổ trưởng Tổ 4"
+    },
+    {
+      "id": "hs_14",
+      "studentCode": "HS014",
+      "fullName": "Trương Anh Thư",
+      "team": "Tổ 4",
+      "gender": "Nữ",
+      "note": ""
+    },
+    {
+      "id": "hs_15",
+      "studentCode": "HS015",
+      "fullName": "Nguyễn Văn Tùng",
+      "team": "Tổ 4",
+      "gender": "Nam",
+      "note": "Hay quên vở bài tập"
+    }
+  ],
+  "rules": [
+    {
+      "id": "rl_01",
+      "name": "Đi trễ",
+      "points": -2,
+      "category": "Chuyên cần"
+    },
+    {
+      "id": "rl_02",
+      "name": "Nghỉ không phép",
+      "points": -5,
+      "category": "Chuyên cần"
+    },
+    {
+      "id": "rl_03",
+      "name": "Nói chuyện riêng",
+      "points": -2,
+      "category": "Nề nếp"
+    },
+    {
+      "id": "rl_13",
+      "name": "Vô lễ với giáo viên",
+      "points": -10,
+      "category": "Nề nếp"
+    },
+    {
+      "id": "rl_04",
+      "name": "Ngủ gật",
+      "points": -3,
+      "category": "Nề nếp"
+    },
+    {
+      "id": "rl_05",
+      "name": "Dùng điện thoại trong giờ",
+      "points": -5,
+      "category": "Nề nếp"
+    },
+    {
+      "id": "rl_14",
+      "name": "Xả rác bừa bãi",
+      "points": -2,
+      "category": "Nề nếp"
+    },
+    {
+      "id": "rl_15",
+      "name": "Không làm bài tập",
+      "points": -3,
+      "category": "Học tập"
+    },
+    {
+      "id": "rl_06",
+      "name": "Quên vở/bài tập",
+      "points": -3,
+      "category": "Học tập"
+    },
+    {
+      "id": "rl_07",
+      "name": "Không thuộc bài",
+      "points": -4,
+      "category": "Học tập"
+    },
+    {
+      "id": "rl_16",
+      "name": "Quay cóp / Gian lận",
+      "points": -5,
+      "category": "Học tập"
+    },
+    {
+      "id": "rl_08",
+      "name": "Không đồng phục",
+      "points": -2,
+      "category": "Đồng phục"
+    },
+    {
+      "id": "rl_09",
+      "name": "Phát biểu tốt",
+      "points": 2,
+      "category": "Khen thưởng"
+    },
+    {
+      "id": "rl_10",
+      "name": "Giúp đỡ bạn",
+      "points": 2,
+      "category": "Khen thưởng"
+    },
+    {
+      "id": "rl_11",
+      "name": "Điểm kiểm tra cao",
+      "points": 3,
+      "category": "Khen thưởng"
+    },
+    {
+      "id": "rl_12",
+      "name": "Hoàn thành trực nhật tốt",
+      "points": 2,
+      "category": "Khen thưởng"
+    },
+    {
+      "id": "rl_17",
+      "name": "Nhặt được của rơi trả lại",
+      "points": 5,
+      "category": "Khen thưởng"
+    },
+    {
+      "id": "rl_18",
+      "name": "Tiến bộ trong học tập",
+      "points": 3,
+      "category": "Khen thưởng"
+    }
+  ],
+  "records": [
+    {
+      "id": "rc_demo_01",
+      "studentId": "hs_07",
+      "studentName": "Đặng Tuấn Kiệt",
+      "team": "Tổ 2",
+      "ruleId": "rl_01",
+      "ruleName": "Đi trễ",
+      "category": "Chuyên cần",
+      "points": -2,
+      "note": "Vào lớp trễ 10 phút",
+      "date": "2026-12-21",
+      "createdAt": "2026-12-21T07:25:00.000Z",
+      "isDemo": true
+    },
+    {
+      "id": "rc_demo_02",
+      "studentId": "hs_15",
+      "studentName": "Nguyễn Văn Tùng",
+      "team": "Tổ 4",
+      "ruleId": "rl_15",
+      "ruleName": "Không làm bài tập",
+      "category": "Học tập",
+      "points": -3,
+      "note": "Không làm bài tập Toán",
+      "date": "2026-12-21",
+      "createdAt": "2026-12-21T08:15:00.000Z",
+      "isDemo": true
+    },
+    {
+      "id": "rc_demo_03",
+      "studentId": "hs_02",
+      "studentName": "Trần Thị Bảo Bình",
+      "team": "Tổ 1",
+      "ruleId": "rl_09",
+      "ruleName": "Phát biểu tốt",
+      "category": "Khen thưởng",
+      "points": 2,
+      "note": "Giải bài khó trên bảng",
+      "date": "2026-12-21",
+      "createdAt": "2026-12-21T09:10:00.000Z",
+      "isDemo": true
+    },
+    {
+      "id": "rc_demo_04",
+      "studentId": "hs_10",
+      "studentName": "Ngô Thảo My",
+      "team": "Tổ 3",
+      "ruleId": "rl_12",
+      "ruleName": "Hoàn thành trực nhật tốt",
+      "category": "Khen thưởng",
+      "points": 2,
+      "note": "Tổ 3 vệ sinh sạch",
+      "date": "2026-12-21",
+      "createdAt": "2026-12-21T11:20:00.000Z",
+      "isDemo": true
+    },
+    {
+      "id": "rc_demo_05",
+      "studentId": "hs_04",
+      "studentName": "Phạm Quốc Dũng",
+      "team": "Tổ 1",
+      "ruleId": "rl_03",
+      "ruleName": "Nói chuyện riêng",
+      "category": "Nề nếp",
+      "points": -2,
+      "note": "Nói chuyện giờ Văn",
+      "date": "2026-12-22",
+      "createdAt": "2026-12-22T08:40:00.000Z",
+      "isDemo": true
+    },
+    {
+      "id": "rc_demo_06",
+      "studentId": "hs_07",
+      "studentName": "Đặng Tuấn Kiệt",
+      "team": "Tổ 2",
+      "ruleId": "rl_03",
+      "ruleName": "Nói chuyện riêng",
+      "category": "Nề nếp",
+      "points": -2,
+      "note": "Nói chuyện giờ Văn",
+      "date": "2026-12-22",
+      "createdAt": "2026-12-22T08:42:00.000Z",
+      "isDemo": true
+    },
+    {
+      "id": "rc_demo_07",
+      "studentId": "hs_15",
+      "studentName": "Nguyễn Văn Tùng",
+      "team": "Tổ 4",
+      "ruleId": "rl_08",
+      "ruleName": "Không đồng phục",
+      "category": "Đồng phục",
+      "points": -2,
+      "note": "Quên phù hiệu",
+      "date": "2026-12-22",
+      "createdAt": "2026-12-22T07:15:00.000Z",
+      "isDemo": true
+    },
+    {
+      "id": "rc_demo_08",
+      "studentId": "hs_15",
+      "studentName": "Nguyễn Văn Tùng",
+      "team": "Tổ 4",
+      "ruleId": "rl_04",
+      "ruleName": "Ngủ gật",
+      "category": "Nề nếp",
+      "points": -3,
+      "note": "Ngủ gật tiết 4",
+      "date": "2026-12-22",
+      "createdAt": "2026-12-22T10:05:00.000Z",
+      "isDemo": true
+    },
+    {
+      "id": "rc_demo_09",
+      "studentId": "hs_01",
+      "studentName": "Nguyễn Minh An",
+      "team": "Tổ 1",
+      "ruleId": "rl_09",
+      "ruleName": "Phát biểu tốt",
+      "category": "Khen thưởng",
+      "points": 2,
+      "note": "Phát biểu sôi nổi giờ Anh",
+      "date": "2026-12-22",
+      "createdAt": "2026-12-22T09:30:00.000Z",
+      "isDemo": true
+    },
+    {
+      "id": "rc_demo_10",
+      "studentId": "hs_11",
+      "studentName": "Dương Khôi Nguyên",
+      "team": "Tổ 3",
+      "ruleId": "rl_01",
+      "ruleName": "Đi trễ",
+      "category": "Chuyên cần",
+      "points": -2,
+      "note": "Kẹt xe",
+      "date": "2026-12-23",
+      "createdAt": "2026-12-23T07:22:00.000Z",
+      "isDemo": true
+    },
+    {
+      "id": "rc_demo_11",
+      "studentId": "hs_07",
+      "studentName": "Đặng Tuấn Kiệt",
+      "team": "Tổ 2",
+      "ruleId": "rl_06",
+      "ruleName": "Quên vở/bài tập",
+      "category": "Học tập",
+      "points": -3,
+      "note": "Quên vở bài tập Lý",
+      "date": "2026-12-23",
+      "createdAt": "2026-12-23T08:00:00.000Z",
+      "isDemo": true
+    },
+    {
+      "id": "rc_demo_12",
+      "studentId": "hs_15",
+      "studentName": "Nguyễn Văn Tùng",
+      "team": "Tổ 4",
+      "ruleId": "rl_07",
+      "ruleName": "Không thuộc bài",
+      "category": "Học tập",
+      "points": -4,
+      "note": "Chưa thuộc công thức",
+      "date": "2026-12-23",
+      "createdAt": "2026-12-23T09:45:00.000Z",
+      "isDemo": true
+    },
+    {
+      "id": "rc_demo_13",
+      "studentId": "hs_06",
+      "studentName": "Vũ Ngọc Hân",
+      "team": "Tổ 2",
+      "ruleId": "rl_10",
+      "ruleName": "Giúp đỡ bạn",
+      "category": "Khen thưởng",
+      "points": 2,
+      "note": "Hỗ trợ bạn chép bài",
+      "date": "2026-12-23",
+      "createdAt": "2026-12-23T10:15:00.000Z",
+      "isDemo": true
+    },
+    {
+      "id": "rc_demo_14",
+      "studentId": "hs_10",
+      "studentName": "Ngô Thảo My",
+      "team": "Tổ 3",
+      "ruleId": "rl_11",
+      "ruleName": "Điểm kiểm tra cao",
+      "category": "Khen thưởng",
+      "points": 3,
+      "note": "Đạt 9.5 kiểm tra 15 phút",
+      "date": "2026-12-23",
+      "createdAt": "2026-12-23T11:00:00.000Z",
+      "isDemo": true
+    },
+    {
+      "id": "rc_demo_15",
+      "studentId": "hs_04",
+      "studentName": "Phạm Quốc Dũng",
+      "team": "Tổ 1",
+      "ruleId": "rl_01",
+      "ruleName": "Đi trễ",
+      "category": "Chuyên cần",
+      "points": -2,
+      "note": "",
+      "date": "2026-12-24",
+      "createdAt": "2026-12-24T07:28:00.000Z",
+      "isDemo": true
+    },
+    {
+      "id": "rc_demo_16",
+      "studentId": "hs_07",
+      "studentName": "Đặng Tuấn Kiệt",
+      "team": "Tổ 2",
+      "ruleId": "rl_05",
+      "ruleName": "Dùng điện thoại trong giờ",
+      "category": "Nề nếp",
+      "points": -5,
+      "note": "Xem điện thoại trong giờ",
+      "date": "2026-12-24",
+      "createdAt": "2026-12-24T09:00:00.000Z",
+      "isDemo": true
+    },
+    {
+      "id": "rc_demo_17",
+      "studentId": "hs_14",
+      "studentName": "Trương Anh Thư",
+      "team": "Tổ 4",
+      "ruleId": "rl_08",
+      "ruleName": "Không đồng phục",
+      "category": "Đồng phục",
+      "points": -2,
+      "note": "Thiếu khăn quàng/cà vạt",
+      "date": "2026-12-24",
+      "createdAt": "2026-12-24T07:18:00.000Z",
+      "isDemo": true
+    },
+    {
+      "id": "rc_demo_18",
+      "studentId": "hs_08",
+      "studentName": "Bùi Phương Linh",
+      "team": "Tổ 2",
+      "ruleId": "rl_09",
+      "ruleName": "Phát biểu tốt",
+      "category": "Khen thưởng",
+      "points": 2,
+      "note": "Xây dựng bài tốt",
+      "date": "2026-12-24",
+      "createdAt": "2026-12-24T10:20:00.000Z",
+      "isDemo": true
+    },
+    {
+      "id": "rc_demo_19",
+      "studentId": "hs_02",
+      "studentName": "Trần Thị Bảo Bình",
+      "team": "Tổ 1",
+      "ruleId": "rl_10",
+      "ruleName": "Giúp đỡ bạn",
+      "category": "Khen thưởng",
+      "points": 2,
+      "note": "Kèm bạn ôn bài giờ ra chơi",
+      "date": "2026-12-24",
+      "createdAt": "2026-12-24T11:10:00.000Z",
+      "isDemo": true
+    },
+    {
+      "id": "rc_demo_27",
+      "studentId": "hs_04",
+      "studentName": "Phạm Quốc Dũng",
+      "team": "Tổ 1",
+      "ruleId": "rl_18",
+      "ruleName": "Tiến bộ trong học tập",
+      "category": "Khen thưởng",
+      "points": 3,
+      "note": "Chép bài và làm BTVN đầy đủ hơn",
+      "date": "2026-12-24",
+      "createdAt": "2026-12-24T11:25:00.000Z",
+      "isDemo": true
+    },
+    {
+      "id": "rc_demo_20",
+      "studentId": "hs_15",
+      "studentName": "Nguyễn Văn Tùng",
+      "team": "Tổ 4",
+      "ruleId": "rl_01",
+      "ruleName": "Đi trễ",
+      "category": "Chuyên cần",
+      "points": -2,
+      "note": "Đi trễ lần 1 trong tuần",
+      "date": "2026-12-25",
+      "createdAt": "2026-12-25T07:30:00.000Z",
+      "isDemo": true
+    },
+    {
+      "id": "rc_demo_21",
+      "studentId": "hs_11",
+      "studentName": "Dương Khôi Nguyên",
+      "team": "Tổ 3",
+      "ruleId": "rl_03",
+      "ruleName": "Nói chuyện riêng",
+      "category": "Nề nếp",
+      "points": -2,
+      "note": "Trao đổi riêng giờ Sinh",
+      "date": "2026-12-25",
+      "createdAt": "2026-12-25T08:50:00.000Z",
+      "isDemo": true
+    },
+    {
+      "id": "rc_demo_22",
+      "studentId": "hs_07",
+      "studentName": "Đặng Tuấn Kiệt",
+      "team": "Tổ 2",
+      "ruleId": "rl_04",
+      "ruleName": "Ngủ gật",
+      "category": "Nề nếp",
+      "points": -3,
+      "note": "Ngủ gật tiết cuối",
+      "date": "2026-12-25",
+      "createdAt": "2026-12-25T10:10:00.000Z",
+      "isDemo": true
+    },
+    {
+      "id": "rc_demo_23",
+      "studentId": "hs_13",
+      "studentName": "Lý Thanh Phong",
+      "team": "Tổ 4",
+      "ruleId": "rl_09",
+      "ruleName": "Phát biểu tốt",
+      "category": "Khen thưởng",
+      "points": 2,
+      "note": "",
+      "date": "2026-12-25",
+      "createdAt": "2026-12-25T09:25:00.000Z",
+      "isDemo": true
+    },
+    {
+      "id": "rc_demo_24",
+      "studentId": "hs_09",
+      "studentName": "Đỗ Đức Minh",
+      "team": "Tổ 3",
+      "ruleId": "rl_11",
+      "ruleName": "Điểm kiểm tra cao",
+      "category": "Khen thưởng",
+      "points": 3,
+      "note": "Đạt 9 điểm kiểm tra Hóa",
+      "date": "2026-12-25",
+      "createdAt": "2026-12-25T11:15:00.000Z",
+      "isDemo": true
+    },
+    {
+      "id": "rc_demo_28",
+      "studentId": "hs_01",
+      "studentName": "Nguyễn Minh An",
+      "team": "Tổ 1",
+      "ruleId": "rl_17",
+      "ruleName": "Nhặt được của rơi trả lại",
+      "category": "Khen thưởng",
+      "points": 5,
+      "note": "Trả lại ví nhặt ở sân trường",
+      "date": "2026-12-25",
+      "createdAt": "2026-12-25T10:45:00.000Z",
+      "isDemo": true
+    },
+    {
+      "id": "rc_demo_25",
+      "studentId": "hs_03",
+      "studentName": "Lê Hoàng Chi",
+      "team": "Tổ 1",
+      "ruleId": "rl_09",
+      "ruleName": "Phát biểu tốt",
+      "category": "Khen thưởng",
+      "points": 2,
+      "note": "Trả lời câu hỏi nhanh",
+      "date": "2026-12-26",
+      "createdAt": "2026-12-26T08:30:00.000Z",
+      "isDemo": true
+    },
+    {
+      "id": "rc_demo_26",
+      "studentId": "hs_10",
+      "studentName": "Ngô Thảo My",
+      "team": "Tổ 3",
+      "ruleId": "rl_10",
+      "ruleName": "Giúp đỡ bạn",
+      "category": "Khen thưởng",
+      "points": 2,
+      "note": "Hỗ trợ chuẩn bị sinh hoạt lớp",
+      "date": "2026-12-26",
+      "createdAt": "2026-12-26T09:00:00.000Z",
+      "isDemo": true
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Quản Lý Nề Nếp Lớp Học",
+  "description": "Ứng dụng quản lý nề nếp, ghi nhận vi phạm và điểm cộng siêu tốc cho giáo viên chủ nhiệm.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
