@@ -1,16 +1,20 @@
 /**
- * RESTful API client for "Quản Lý Nề Nếp Lớp Học".
- * All communication with the Express backend lives here.
+ * Unified API facade for "Quản Lý Nề Nếp Lớp Học".
+ * - Signed-in teachers: persisted permanently in Firebase Firestore (cloudStore).
+ * - Guest mode (no account): persisted locally in browser localStorage (guestStore).
+ * - Smart file parsing (PDF/Word/Excel/Image): uses Express backend /api/import/preview.
  */
+import { auth } from '../firebase.js';
+import { cloudStore, clearCloudCache } from './cloudStore.js';
+import { createGuestStore } from './guestStore.js';
 
 const API_BASE = import.meta.env?.VITE_API_URL || '';
+const guestStore = createGuestStore();
 
-// Kept strictly in module memory (never localStorage) for safety
-let authToken = '';
 let activeClassId = '';
 
-export function setApiAuthToken(token) {
-  authToken = token || '';
+export function setApiAuthToken() {
+  // Firebase Auth manages ID tokens and persistence automatically.
 }
 
 export function setApiActiveClassId(classId) {
@@ -21,29 +25,26 @@ export function getApiActiveClassId() {
   return activeClassId;
 }
 
-async function request(path, options = {}) {
+export function isCloudAuthenticated() {
+  return Boolean(auth.currentUser?.uid);
+}
+
+function getStore() {
+  return auth.currentUser?.uid ? cloudStore : guestStore;
+}
+
+async function serverRequest(path, options = {}) {
   const url = `${API_BASE}${path}`;
   const isFormData = options.body instanceof FormData;
   const headers = isFormData
     ? { ...(options.headers || {}) }
     : { 'Content-Type': 'application/json', ...(options.headers || {}) };
 
-  if (authToken) {
-    headers.Authorization = `Bearer ${authToken}`;
-  }
-  if (activeClassId) {
-    headers['X-Class-Id'] = activeClassId;
-  }
-
   let response;
   try {
-    response = await fetch(url, {
-      ...options,
-      headers,
-      credentials: 'include',
-    });
+    response = await fetch(url, { ...options, headers });
   } catch {
-    throw new Error('Không thể kết nối đến máy chủ. Vui lòng kiểm tra mạng hoặc khởi động lại backend.');
+    throw new Error('Không thể kết nối đến máy chủ đọc tệp. Vui lòng thử lại.');
   }
 
   const contentType = response.headers.get('content-type') || '';
@@ -61,130 +62,68 @@ async function request(path, options = {}) {
   return response;
 }
 
-function buildQuery(params = {}) {
-  const search = new URLSearchParams();
-  Object.entries(params).forEach(([key, value]) => {
-    if (value !== undefined && value !== null && value !== '') {
-      search.set(key, String(value));
-    }
-  });
-  const str = search.toString();
-  return str ? `?${str}` : '';
-}
-
 export const api = {
-  // Auth
-  getMe: () => request('/api/auth/me'),
-  register: (data) =>
-    request('/api/auth/register', { method: 'POST', body: JSON.stringify(data) }),
-  login: (data) =>
-    request('/api/auth/login', { method: 'POST', body: JSON.stringify(data) }),
-  logout: () => request('/api/auth/logout', { method: 'POST' }),
+  // Storage mode helper
+  getActiveClassSnapshot: () => getStore().getActiveClassSnapshot(activeClassId),
+  clearCache: () => clearCloudCache(),
 
   // Classes
-  getClasses: () => request('/api/classes'),
-  createClass: (data) =>
-    request('/api/classes', { method: 'POST', body: JSON.stringify(data) }),
-  updateClass: (id, data) =>
-    request(`/api/classes/${encodeURIComponent(id)}`, {
-      method: 'PUT',
-      body: JSON.stringify(data),
-    }),
-  deleteClass: (id) =>
-    request(`/api/classes/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  getClasses: () => getStore().getClasses(),
+  createClass: (data) => getStore().createClass(data),
+  updateClass: (id, data) => getStore().updateClass(id, data),
+  deleteClass: (id) => getStore().deleteClass(id),
+  persistActiveClass: async (classId) => {
+    setApiActiveClassId(classId);
+    if (auth.currentUser?.uid && classId) {
+      await cloudStore.setActiveClass(classId).catch(() => {});
+    }
+  },
 
-  // Unified Smart Import (PDF / Image / Excel / CSV / Word)
+  // Unified Smart Import (server parses PDF / Image / Excel / CSV / Word; commit goes to active cloud/guest store)
   smartPreviewImport: (file) => {
     const formData = new FormData();
     formData.append('file', file);
-    return request('/api/import/preview', { method: 'POST', body: formData });
+    return serverRequest('/api/import/preview', { method: 'POST', body: formData });
   },
-  smartCommitImport: (payload) =>
-    request('/api/import/commit', {
-      method: 'POST',
-      body: JSON.stringify(payload),
-    }),
+  smartCommitImport: (payload) => getStore().smartCommitImport(activeClassId, payload),
 
   // Students
-  getStudents: (params) => request(`/api/students${buildQuery(params)}`),
-  createStudent: (data) =>
-    request('/api/students', { method: 'POST', body: JSON.stringify(data) }),
-  updateStudent: (id, data) =>
-    request(`/api/students/${encodeURIComponent(id)}`, {
-      method: 'PUT',
-      body: JSON.stringify(data),
-    }),
-  deleteStudent: (id) =>
-    request(`/api/students/${encodeURIComponent(id)}`, { method: 'DELETE' }),
-  bulkDeleteStudents: (ids) =>
-    request('/api/students/bulk-delete', {
-      method: 'POST',
-      body: JSON.stringify({ ids }),
-    }),
-  bulkUpdateTeam: (ids, team) =>
-    request('/api/students/bulk-team', {
-      method: 'POST',
-      body: JSON.stringify({ ids, team }),
-    }),
-  previewExcelFile: (file) => {
-    const formData = new FormData();
-    formData.append('file', file);
-    return request('/api/students/preview-excel', { method: 'POST', body: formData });
-  },
-  importStudentsBulk: (rows, mode = 'skip') =>
-    request('/api/students/import', {
-      method: 'POST',
-      body: JSON.stringify({ rows, mode }),
-    }),
+  getStudents: (params) => getStore().getStudents(activeClassId, params),
+  createStudent: (data) => getStore().createStudent(activeClassId, data),
+  updateStudent: (id, data) => getStore().updateStudent(activeClassId, id, data),
+  deleteStudent: (id) => getStore().deleteStudent(activeClassId, id),
+  bulkDeleteStudents: (ids) => getStore().bulkDeleteStudents(activeClassId, ids),
+  bulkUpdateTeam: (ids, team) => getStore().bulkUpdateTeam(activeClassId, ids, team),
+  importStudentsBulk: (rows, mode = 'skip') => getStore().importStudentsBulk(activeClassId, rows, mode),
 
   // Rules & settings
-  getRules: () => request('/api/rules'),
-  createRule: (data) =>
-    request('/api/rules', { method: 'POST', body: JSON.stringify(data) }),
-  updateRule: (id, data) =>
-    request(`/api/rules/${encodeURIComponent(id)}`, {
-      method: 'PUT',
-      body: JSON.stringify(data),
-    }),
-  deleteRule: (id) =>
-    request(`/api/rules/${encodeURIComponent(id)}`, { method: 'DELETE' }),
-  updateSettings: (data) =>
-    request('/api/rules/settings', { method: 'PUT', body: JSON.stringify(data) }),
+  getRules: () => getStore().getRules(activeClassId),
+  createRule: (data) => getStore().createRule(activeClassId, data),
+  updateRule: (id, data) => getStore().updateRule(activeClassId, id, data),
+  deleteRule: (id) => getStore().deleteRule(activeClassId, id),
+  updateSettings: (data) => getStore().updateSettings(activeClassId, data),
 
   // Records
-  getRecords: (params) => request(`/api/records${buildQuery(params)}`),
-  createRecords: (data) =>
-    request('/api/records', { method: 'POST', body: JSON.stringify(data) }),
-  parseQuickInput: (text) =>
-    request('/api/records/parse', { method: 'POST', body: JSON.stringify({ text }) }),
-  updateRecord: (id, data) =>
-    request(`/api/records/${encodeURIComponent(id)}`, {
-      method: 'PUT',
-      body: JSON.stringify(data),
-    }),
-  deleteRecord: (id) =>
-    request(`/api/records/${encodeURIComponent(id)}`, { method: 'DELETE' }),
-  bulkDeleteRecords: (ids) =>
-    request('/api/records/bulk-delete', {
-      method: 'POST',
-      body: JSON.stringify({ ids }),
-    }),
-  undoBatchRecords: (ids) =>
-    request('/api/records/undo-batch', {
-      method: 'POST',
-      body: JSON.stringify({ ids }),
-    }),
+  getRecords: (params) => getStore().getRecords(activeClassId, params),
+  createRecords: (data) => getStore().createRecords(activeClassId, data),
+  parseQuickInput: (text) => getStore().parseQuickInput(activeClassId, text),
+  updateRecord: (id, data) => getStore().updateRecord(activeClassId, id, data),
+  deleteRecord: (id) => getStore().deleteRecord(activeClassId, id),
+  bulkDeleteRecords: (ids) => getStore().bulkDeleteRecords(activeClassId, ids),
+  undoBatchRecords: (ids) => getStore().undoBatchRecords(activeClassId, ids),
 
   // Stats & Zalo
-  getStats: (period = 'week') => request(`/api/stats${buildQuery({ period })}`),
-  getZaloSummary: (period = 'week') => request(`/api/stats/zalo${buildQuery({ period })}`),
+  getStats: (period = 'week') => getStore().getStats(activeClassId, period),
+  getZaloSummary: (period = 'week') => getStore().getZaloSummary(activeClassId, period),
 
   // Demo data
-  clearDemoData: () => request('/api/demo', { method: 'DELETE' }),
-  restoreDemoData: () => request('/api/demo/restore', { method: 'POST' }),
+  clearDemoData: () => getStore().clearDemoData(activeClassId),
+  restoreDemoData: () => getStore().restoreDemoData(activeClassId),
 
-  // Export URLs (include activeClassId so direct download exports the right class)
+  // Export URLs kept for backward compatibility
   getTemplateDownloadUrl: () => `${API_BASE}/api/export/template`,
   getReportDownloadUrl: (period = 'week') =>
-    `${API_BASE}/api/export/report${buildQuery({ period, classId: activeClassId || undefined })}`,
+    `${API_BASE}/api/export/report?period=${encodeURIComponent(period)}&classId=${encodeURIComponent(
+      activeClassId || ''
+    )}`,
 };

@@ -13,9 +13,12 @@ import {
   LogOut,
   Settings2,
   UserCheck,
+  Cloud,
 } from 'lucide-react';
-import { api, setApiActiveClassId, setApiAuthToken } from './services/api.js';
-import { PERIOD_OPTIONS, downloadFileFromUrl } from './utils/formatters.js';
+import { api, setApiActiveClassId } from './services/api.js';
+import { subscribeAuth, logoutFirebase } from './firebase.js';
+import { PERIOD_OPTIONS } from './utils/formatters.js';
+import { downloadReportExcel } from './utils/excelExport.js';
 import DashboardView from './components/DashboardView.jsx';
 import QuickLogView from './components/QuickLogView.jsx';
 import StudentsView from './components/StudentsView.jsx';
@@ -41,6 +44,7 @@ export default function App() {
   const [period, setPeriod] = useState('week');
 
   // Auth & multi-class state
+  const [authReady, setAuthReady] = useState(false);
   const [authUser, setAuthUser] = useState(null);
   const [classes, setClasses] = useState([]);
   const [activeClassId, setActiveClassId] = useState('');
@@ -87,9 +91,28 @@ export default function App() {
     }, duration);
   }, []);
 
+  const formatUserError = useCallback((rawMsg) => {
+    const str = String(rawMsg || 'Đã xảy ra lỗi.');
+    if (str.includes('Quota exceeded')) {
+      return 'Đã vượt hạn mức lưu trữ hôm nay. Hạn mức sẽ tự đặt lại vào ngày mai.';
+    }
+    if (str.startsWith('{') && str.includes('"operationType"')) {
+      try {
+        const parsed = JSON.parse(str);
+        if (String(parsed.error || '').toLowerCase().includes('permission')) {
+          return 'Không có quyền truy cập dữ liệu này. Vui lòng đăng nhập lại.';
+        }
+        return parsed.error || 'Không thể lưu hoặc tải dữ liệu đám mây.';
+      } catch {
+        return 'Không thể lưu hoặc tải dữ liệu đám mây.';
+      }
+    }
+    return str;
+  }, []);
+
   const showError = useCallback(
-    (msg) => showToast({ type: 'error', message: msg || 'Đã xảy ra lỗi.' }),
-    [showToast]
+    (msg) => showToast({ type: 'error', message: formatUserError(msg) }),
+    [showToast, formatUserError]
   );
 
   const loadClassData = useCallback(
@@ -111,12 +134,12 @@ export default function App() {
         setRecords(rcRes.records || []);
         setStats(statRes);
       } catch (err) {
-        setApiError(err.message || 'Không thể tải dữ liệu từ máy chủ.');
+        setApiError(formatUserError(err.message || 'Không thể tải dữ liệu.'));
       } finally {
         setLoading(false);
       }
     },
-    [period, activeClassId]
+    [period, activeClassId, formatUserError]
   );
 
   const refreshClasses = useCallback(
@@ -140,23 +163,30 @@ export default function App() {
     []
   );
 
-  // Initial bootstrap: check session + classes + load active class
+  // Initial bootstrap: subscribe to Firebase Auth so login persists across reloads & server restarts
   useEffect(() => {
-    let active = true;
-    (async () => {
-      try {
-        const meRes = await api.getMe().catch(() => ({ user: null }));
-        if (!active) return;
-        setAuthUser(meRes.user || null);
-      } catch {
-        // Guest local mode stays available
+    let mounted = true;
+    const unsubscribe = subscribeAuth(async (fbUser) => {
+      if (!mounted) return;
+      api.clearCache();
+      if (fbUser) {
+        setAuthUser({
+          id: fbUser.uid,
+          fullName: fbUser.displayName || fbUser.email?.split('@')[0] || 'Giáo viên',
+          email: fbUser.email || '',
+          emailVerified: fbUser.emailVerified,
+        });
+      } else {
+        setAuthUser(null);
       }
+      setAuthReady(true);
       const nextId = await refreshClasses('');
-      if (!active) return;
+      if (!mounted) return;
       await loadClassData(period, nextId);
-    })();
+    });
     return () => {
-      active = false;
+      mounted = false;
+      unsubscribe();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -164,12 +194,13 @@ export default function App() {
   // Reload when user changes period after boot
   const didBootRef = useRef(false);
   useEffect(() => {
+    if (!authReady) return;
     if (!didBootRef.current) {
       didBootRef.current = true;
       return;
     }
     loadClassData(period, activeClassId);
-  }, [period, activeClassId, loadClassData]);
+  }, [authReady, period, activeClassId, loadClassData]);
 
   useEffect(() => {
     return () => {
@@ -180,7 +211,7 @@ export default function App() {
   const handleSelectClass = async (classId) => {
     if (!classId || classId === activeClassId) return;
     setActiveClassId(classId);
-    setApiActiveClassId(classId);
+    await api.persistActiveClass(classId);
     await loadClassData(period, classId);
     const cls = classes.find((c) => c.id === classId);
     if (cls) {
@@ -188,29 +219,35 @@ export default function App() {
     }
   };
 
-  const handleAuthenticated = async ({ user, token, createdClass, mode }) => {
-    setApiAuthToken(token || '');
+  const handleAuthenticated = async ({ user, createdClass, mode }) => {
+    api.clearCache();
     setAuthUser(user || null);
     const nextId = await refreshClasses(createdClass?.id || '');
     await loadClassData(period, nextId);
     showToast(
       mode === 'register'
-        ? `Đăng ký thành công! Xin chào ${user?.fullName || ''}.`
+        ? `Đăng ký thành công! Xin chào ${user?.fullName || ''}. Dữ liệu đã được lưu đám mây.`
         : `Đăng nhập thành công! Xin chào ${user?.fullName || ''}.`
     );
   };
 
   const handleLogout = async () => {
     try {
-      await api.logout();
+      await logoutFirebase();
     } catch {
-      // Ignore network error on logout
+      // Ignore sign-out error
     }
-    setApiAuthToken('');
+    api.clearCache();
     setAuthUser(null);
     const nextId = await refreshClasses('');
     await loadClassData(period, nextId);
-    showToast({ type: 'info', message: 'Đã đăng xuất khỏi tài khoản.' });
+    showToast({ type: 'info', message: 'Đã đăng xuất. Đang hiển thị chế độ lưu tạm trên trình duyệt.' });
+  };
+
+  const handleDataMigrated = async (firstClassId, count) => {
+    const nextId = await refreshClasses(firstClassId || '');
+    await loadClassData(period, nextId);
+    showToast(`Đã lưu ${count} lớp học từ chế độ khách lên tài khoản đám mây.`);
   };
 
   const handleClassesChanged = async (preferClassId) => {
@@ -277,9 +314,13 @@ export default function App() {
 
   const handleExportExcel = async () => {
     try {
-      const clsSlug = (settings?.className || 'lop').replace(/[^a-zA-Z0-9_-]/g, '');
+      const snap = await api.getActiveClassSnapshot();
+      const clsSlug = (snap?.settings?.className || settings?.className || 'lop').replace(
+        /[^a-zA-Z0-9_-]/g,
+        ''
+      );
       const fileName = `bao-cao-${clsSlug}-${period}-${new Date().toISOString().slice(0, 10)}.xlsx`;
-      await downloadFileFromUrl(api.getReportDownloadUrl(period), fileName);
+      downloadReportExcel(snap, period, fileName);
       showToast('Đã xuất báo cáo Excel 3 sheet (.xlsx).');
     } catch (err) {
       showError(err.message);
@@ -398,6 +439,10 @@ export default function App() {
               <div className="min-w-0">
                 <p className="text-xs font-semibold text-slate-900 truncate">{authUser.fullName}</p>
                 <p className="text-[11px] text-slate-500 truncate">{authUser.email}</p>
+                <p className="inline-flex items-center gap-1 text-[10px] font-medium text-emerald-700 mt-0.5">
+                  <Cloud className="w-3 h-3" />
+                  Đã lưu đám mây vĩnh viễn
+                </p>
               </div>
               <button
                 type="button"
@@ -411,7 +456,7 @@ export default function App() {
           ) : (
             <div className="space-y-1.5">
               <p className="text-[11px] text-slate-500">
-                Đang dùng chế độ lớp chung trên máy
+                Lưu tạm trên trình duyệt này
               </p>
               <div className="grid grid-cols-2 gap-1.5">
                 <button
@@ -680,6 +725,7 @@ export default function App() {
         onClose={() => setAuthOpen(false)}
         onAuthenticated={handleAuthenticated}
         onLogout={handleLogout}
+        onDataMigrated={handleDataMigrated}
       />
 
       <ClassManagerModal

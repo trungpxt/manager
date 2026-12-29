@@ -1,0 +1,360 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private homeroom teacher profile and preferences stored under /users/{userId}.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the teacher.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fullName": {
+          "type": "string",
+          "description": "Teacher display name.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Teacher email address (private PII).",
+          "maxLength": 160
+        },
+        "activeClassId": {
+          "type": "string",
+          "description": "Last selected classroom ID for cross-device continuity.",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was last updated."
+        }
+      },
+      "required": ["uid", "fullName", "email", "activeClassId", "createdAt", "updatedAt"]
+    },
+    "Classroom": {
+      "title": "Classroom",
+      "description": "A teacher's private classroom workspace containing settings and summary counters.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the classroom owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "className": {
+          "type": "string",
+          "description": "Class name such as Lớp 10A1 or 12A30.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "schoolYear": {
+          "type": "string",
+          "description": "School year label.",
+          "maxLength": 40
+        },
+        "teacherName": {
+          "type": "string",
+          "description": "Homeroom teacher name shown on reports.",
+          "maxLength": 120
+        },
+        "baseScore": {
+          "type": "number",
+          "description": "Default starting and maximum capped discipline score (10-1000)."
+        },
+        "warningThreshold": {
+          "type": "number",
+          "description": "Score threshold below which a student needs attention."
+        },
+        "dangerThreshold": {
+          "type": "number",
+          "description": "Score threshold below which a student is in danger status."
+        },
+        "defaultPeriod": {
+          "type": "string",
+          "enum": ["week", "month", "semester", "all"],
+          "description": "Default reporting period for the class."
+        },
+        "hasDemoData": {
+          "type": "boolean",
+          "description": "Whether the class currently contains sample demo records."
+        },
+        "studentCount": {
+          "type": "number",
+          "description": "Cached count of students in this classroom."
+        },
+        "recordCount": {
+          "type": "number",
+          "description": "Cached count of discipline/bonus records in this classroom."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when classroom was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when classroom was last updated."
+        }
+      },
+      "required": [
+        "ownerId",
+        "className",
+        "schoolYear",
+        "teacherName",
+        "baseScore",
+        "warningThreshold",
+        "dangerThreshold",
+        "defaultPeriod",
+        "hasDemoData",
+        "studentCount",
+        "recordCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Student": {
+      "title": "Student",
+      "description": "Student roster entry inside a classroom.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owning teacher.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "studentCode": {
+          "type": "string",
+          "description": "Student code (Mã HS).",
+          "maxLength": 40
+        },
+        "fullName": {
+          "type": "string",
+          "description": "Student full name.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "username": {
+          "type": "string",
+          "description": "Optional imported portal username.",
+          "maxLength": 80
+        },
+        "hasPassword": {
+          "type": "boolean",
+          "description": "Whether source file contained a password (plaintext is never stored)."
+        },
+        "team": {
+          "type": "string",
+          "description": "Assigned team label (e.g. Tổ 1).",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "gender": {
+          "type": "string",
+          "description": "Optional gender label.",
+          "maxLength": 20
+        },
+        "note": {
+          "type": "string",
+          "description": "Teacher notes for this student.",
+          "maxLength": 300
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when student was added."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when student was updated."
+        }
+      },
+      "required": [
+        "ownerId",
+        "studentCode",
+        "fullName",
+        "username",
+        "hasPassword",
+        "team",
+        "gender",
+        "note",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DisciplineRule": {
+      "title": "DisciplineRule",
+      "description": "A violation or bonus point rule configured for a classroom.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owning teacher.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Rule title.",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "points": {
+          "type": "number",
+          "description": "Point delta (negative for violation, positive for bonus)."
+        },
+        "category": {
+          "type": "string",
+          "description": "Rule category.",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when rule was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when rule was updated."
+        }
+      },
+      "required": ["ownerId", "name", "points", "category", "createdAt", "updatedAt"]
+    },
+    "DisciplineRecord": {
+      "title": "DisciplineRecord",
+      "description": "A logged violation or bonus event for a student.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owning teacher.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "studentId": {
+          "type": "string",
+          "description": "Referenced student document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "studentName": {
+          "type": "string",
+          "description": "Denormalized student name for fast display and export.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "team": {
+          "type": "string",
+          "description": "Denormalized team label.",
+          "maxLength": 40
+        },
+        "ruleId": {
+          "type": "string",
+          "description": "Referenced rule document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ruleName": {
+          "type": "string",
+          "description": "Denormalized rule name.",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "category": {
+          "type": "string",
+          "description": "Denormalized category name.",
+          "maxLength": 60
+        },
+        "points": {
+          "type": "number",
+          "description": "Point delta applied (-1000 to 1000)."
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional note attached to the log entry.",
+          "maxLength": 500
+        },
+        "date": {
+          "type": "string",
+          "description": "Event date in YYYY-MM-DD format.",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "isDemo": {
+          "type": "boolean",
+          "description": "Whether this record is sample demo data."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when record was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when record was updated."
+        }
+      },
+      "required": [
+        "ownerId",
+        "studentId",
+        "studentName",
+        "team",
+        "ruleId",
+        "ruleName",
+        "category",
+        "points",
+        "note",
+        "date",
+        "isDemo",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private homeroom teacher profile document (strictly owner-only)."
+    },
+    "/classrooms/{classId}": {
+      "schema": { "$ref": "#/entities/Classroom" },
+      "description": "Private classroom workspaces owned by a single teacher."
+    },
+    "/classrooms/{classId}/students/{studentId}": {
+      "schema": { "$ref": "#/entities/Student" },
+      "description": "Student roster subcollection scoped to the owning teacher's classroom."
+    },
+    "/classrooms/{classId}/rules/{ruleId}": {
+      "schema": { "$ref": "#/entities/DisciplineRule" },
+      "description": "Discipline and bonus rules subcollection scoped to the owning teacher's classroom."
+    },
+    "/classrooms/{classId}/records/{recordId}": {
+      "schema": { "$ref": "#/entities/DisciplineRecord" },
+      "description": "Logged violation and bonus records subcollection scoped to the owning teacher's classroom."
+    }
+  }
+}

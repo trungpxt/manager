@@ -17,8 +17,8 @@ import {
   TEAM_OPTIONS,
   normalizeText,
   parsePastedStudents,
-  downloadFileFromUrl,
 } from '../utils/formatters.js';
+import { downloadTemplateExcel } from '../utils/excelExport.js';
 
 export default function StudentsView({
   students,
@@ -224,7 +224,7 @@ export default function StudentsView({
 
   const handleDownloadTemplate = async () => {
     try {
-      await downloadFileFromUrl(api.getTemplateDownloadUrl(), 'mau-danh-sach-hoc-sinh.xlsx');
+      downloadTemplateExcel();
       onSuccess?.('Đã tải file Excel mẫu (.xlsx).');
     } catch (err) {
       onError?.(err.message);
