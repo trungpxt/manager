@@ -142,8 +142,8 @@ export default function HistoryView({
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
+      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div className="min-w-0">
           <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
             Lịch sử vi phạm & Điểm cộng
           </h1>
@@ -151,29 +151,29 @@ export default function HistoryView({
             Đang hiển thị {filtered.length} / {records.length} bản ghi
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={onOpenSmartImport}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-semibold text-blue-700 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100 whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold text-blue-700 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100 whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Upload className="w-4 h-4" />
-            Nhập file thông minh
+            Nhập thông minh
           </button>
           <button
             type="button"
             onClick={onExportExcel}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Download className="w-4 h-4" />
-            Xuất báo cáo Excel
+            Xuất Excel
           </button>
         </div>
       </div>
 
       {/* Quick type tabs showing counts of bonus & violation entries */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-1 p-1 bg-slate-200/70 rounded-lg">
+        <div className="flex items-center gap-1 p-1 bg-slate-200/70 rounded-lg max-w-full overflow-x-auto">
           {[
             { key: 'all', label: `Tất cả (${records.length})`, activeCls: 'bg-white text-slate-900 shadow-sm' },
             {
@@ -191,7 +191,7 @@ export default function HistoryView({
               key={tab.key}
               type="button"
               onClick={() => setTypeFilter(tab.key)}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer tabular-nums ${
+              className={`px-2.5 sm:px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer tabular-nums ${
                 typeFilter === tab.key ? tab.activeCls : 'text-slate-600 hover:text-slate-900'
               }`}
             >
@@ -203,8 +203,8 @@ export default function HistoryView({
 
       {/* Filters */}
       <div className="bg-white rounded-xl border border-slate-200 p-4 space-y-3">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5">
-          <div className="md:col-span-4 relative">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5">
+          <div className="sm:col-span-2 lg:col-span-4 relative">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <label htmlFor="history-search" className="sr-only">
               Tìm kiếm lịch sử
@@ -222,7 +222,7 @@ export default function HistoryView({
             aria-label="Lọc theo Tổ"
             value={teamFilter}
             onChange={(e) => setTeamFilter(e.target.value)}
-            className="md:col-span-2 px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg"
+            className="lg:col-span-2 px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg"
           >
             <option value="all">Mọi Tổ</option>
             {TEAM_OPTIONS.map((t) => (
@@ -235,7 +235,7 @@ export default function HistoryView({
             aria-label="Lọc theo loại ghi nhận"
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value)}
-            className="md:col-span-2 px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg"
+            className="lg:col-span-2 px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg"
           >
             <option value="all">Tất cả loại</option>
             <option value="violation">Vi phạm (-)</option>
@@ -245,7 +245,7 @@ export default function HistoryView({
             aria-label="Lọc theo lỗi cụ thể"
             value={ruleFilter}
             onChange={(e) => setRuleFilter(e.target.value)}
-            className="md:col-span-4 px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg"
+            className="sm:col-span-2 lg:col-span-4 px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg"
           >
             <option value="all">Tất cả lỗi / khen thưởng</option>
             {rules.map((r) => (

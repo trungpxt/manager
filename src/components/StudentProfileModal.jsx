@@ -166,7 +166,7 @@ export default function StudentProfileModal({
               Chưa có vi phạm hoặc điểm cộng nào được ghi nhận cho học sinh này.
             </div>
           ) : (
-            <div className="border border-slate-200 rounded-xl overflow-hidden max-h-72 overflow-y-auto">
+            <div className="border border-slate-200 rounded-xl overflow-auto max-h-72">
               <table className="w-full text-xs">
                 <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 sticky top-0">
                   <tr>

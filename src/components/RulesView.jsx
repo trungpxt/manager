@@ -138,8 +138,8 @@ export default function RulesView({ rules, settings, onChanged, onSuccess, onErr
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
+      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div className="min-w-0">
           <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
             Quy chế điểm & Cài đặt lớp
           </h1>
@@ -150,7 +150,7 @@ export default function RulesView({ rules, settings, onChanged, onSuccess, onErr
         <button
           type="button"
           onClick={() => openAddRule('violation')}
-          className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 whitespace-nowrap shrink-0 self-start sm:self-auto cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 whitespace-nowrap shrink-0 self-start lg:self-auto cursor-pointer"
         >
           <Plus className="w-4 h-4" />
           Thêm lỗi / điểm cộng
@@ -160,9 +160,9 @@ export default function RulesView({ rules, settings, onChanged, onSuccess, onErr
       {/* Class & Base Score Settings */}
       <form
         onSubmit={handleSaveSettings}
-        className="bg-white rounded-xl border border-slate-200 p-5 space-y-4"
+        className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 space-y-4"
       >
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-sm font-semibold text-slate-900">Thông tin lớp & Điểm gốc mặc định</h2>
           <button
             type="submit"

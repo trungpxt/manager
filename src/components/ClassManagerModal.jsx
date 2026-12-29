@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Plus, Trash2, Pencil, Check, X, School } from 'lucide-react';
 import Modal from './Modal.jsx';
 import { api } from '../services/api.js';
@@ -16,9 +16,15 @@ export default function ClassManagerModal({
 }) {
   const [newName, setNewName] = useState('');
   const [newTeacher, setNewTeacher] = useState(authUser?.fullName || '');
-  const [newYear, setNewYear] = useState('2025 - 2026');
+  const [newYear, setNewYear] = useState('2026 - 2027');
   const [newBaseScore, setNewBaseScore] = useState(100);
   const [creating, setCreating] = useState(false);
+
+  useEffect(() => {
+    if (isOpen && authUser?.fullName) {
+      setNewTeacher((prev) => prev || authUser.fullName);
+    }
+  }, [isOpen, authUser?.fullName]);
 
   const [editingId, setEditingId] = useState(null);
   const [editName, setEditName] = useState('');
@@ -38,7 +44,7 @@ export default function ClassManagerModal({
       const res = await api.createClass({
         className: newName.trim(),
         teacherName: newTeacher.trim() || authUser?.fullName || '',
-        schoolYear: newYear.trim() || '2025 - 2026',
+        schoolYear: newYear.trim() || '2026 - 2027',
         baseScore: Number(newBaseScore) || 100,
       });
       const created = res?.classInfo || res?.classItem;
@@ -113,7 +119,7 @@ export default function ClassManagerModal({
             <Plus className="w-4 h-4 text-blue-600" />
             Tạo lớp học mới
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="sm:col-span-1">
               <label htmlFor="cls-new-name" className="block text-xs text-slate-600 mb-1">
                 Tên lớp <span className="text-red-600">*</span>

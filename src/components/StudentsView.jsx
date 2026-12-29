@@ -264,7 +264,7 @@ export default function StudentsView({
   return (
     <div className="space-y-5">
       {/* Header */}
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
         <div className="min-w-0">
           <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
             Danh sách học sinh
@@ -274,11 +274,11 @@ export default function StudentsView({
           </p>
         </div>
 
-        <div className="flex flex-wrap lg:flex-nowrap items-center gap-2 shrink-0">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap xl:flex-nowrap items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={handleDownloadTemplate}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Download className="w-3.5 h-3.5 text-slate-500" />
             File mẫu
@@ -286,15 +286,15 @@ export default function StudentsView({
           <button
             type="button"
             onClick={onOpenSmartImport}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100 whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100 whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Upload className="w-3.5 h-3.5" />
-            Nhập file thông minh
+            Nhập thông minh
           </button>
           <button
             type="button"
             onClick={() => setPasteOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 whitespace-nowrap shrink-0 cursor-pointer"
           >
             <ClipboardPaste className="w-3.5 h-3.5 text-emerald-600" />
             Dán nhanh
@@ -302,7 +302,7 @@ export default function StudentsView({
           <button
             type="button"
             onClick={openAddModal}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 whitespace-nowrap shrink-0 cursor-pointer"
           >
             <UserPlus className="w-3.5 h-3.5" />
             Thêm học sinh
@@ -312,7 +312,7 @@ export default function StudentsView({
 
       {/* Filters + quick team selection */}
       <div className="bg-white rounded-xl border border-slate-200 p-4 space-y-3">
-        <div className="flex flex-col md:flex-row gap-3">
+        <div className="flex flex-col lg:flex-row gap-2.5 sm:gap-3">
           <div className="relative flex-1">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <label htmlFor="student-search-input" className="sr-only">
@@ -459,9 +459,9 @@ export default function StudentsView({
                     className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
                   />
                 </th>
-                <th className="py-3 px-2 w-12">STT</th>
-                <th className="py-3 px-2 whitespace-nowrap">Mã HS</th>
-                <th className="py-3 px-2">Họ và tên</th>
+                <th className="py-3 px-2 w-10 hidden sm:table-cell">STT</th>
+                <th className="py-3 px-2 whitespace-nowrap hidden md:table-cell">Mã HS</th>
+                <th className="py-3 px-2 min-w-[170px] whitespace-nowrap">Họ và tên</th>
                 <th className="py-3 px-2 whitespace-nowrap">Tổ</th>
                 <th className="py-3 px-2 text-right whitespace-nowrap">Trừ</th>
                 <th className="py-3 px-2 text-right whitespace-nowrap">Cộng</th>
@@ -504,17 +504,17 @@ export default function StudentsView({
                           className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
                         />
                       </td>
-                      <td className="py-2.5 px-2 text-slate-400 font-mono text-xs tabular-nums">
+                      <td className="py-2.5 px-2 text-slate-400 font-mono text-xs tabular-nums hidden sm:table-cell">
                         {idx + 1}
                       </td>
-                      <td className="py-2.5 px-2 text-slate-600 font-mono text-xs tabular-nums whitespace-nowrap">
+                      <td className="py-2.5 px-2 text-slate-600 font-mono text-xs tabular-nums whitespace-nowrap hidden md:table-cell">
                         {st.studentCode}
                       </td>
-                      <td className="py-2.5 px-2">
+                      <td className="py-2.5 px-2 min-w-[170px]">
                         <button
                           type="button"
                           onClick={() => onViewProfile?.(st)}
-                          className="text-left font-medium text-slate-900 hover:text-blue-700 hover:underline cursor-pointer"
+                          className="text-left font-medium text-slate-900 hover:text-blue-700 hover:underline whitespace-nowrap cursor-pointer"
                         >
                           {st.fullName}
                         </button>

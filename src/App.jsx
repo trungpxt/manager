@@ -9,16 +9,18 @@ import {
   AlertCircle,
   GraduationCap,
   Upload,
-  LogIn,
   LogOut,
   Settings2,
   UserCheck,
   Cloud,
+  ChevronDown,
+  Loader2,
 } from 'lucide-react';
 import { api, setApiActiveClassId } from './services/api.js';
 import { subscribeAuth, logoutFirebase } from './firebase.js';
 import { PERIOD_OPTIONS } from './utils/formatters.js';
 import { downloadReportExcel } from './utils/excelExport.js';
+import AuthGate from './components/AuthGate.jsx';
 import DashboardView from './components/DashboardView.jsx';
 import QuickLogView from './components/QuickLogView.jsx';
 import StudentsView from './components/StudentsView.jsx';
@@ -65,7 +67,6 @@ export default function App() {
   const [zaloLoading, setZaloLoading] = useState(false);
   const [zaloMessage, setZaloMessage] = useState('');
   const [authOpen, setAuthOpen] = useState(false);
-  const [authInitialMode, setAuthInitialMode] = useState('login');
   const [classManagerOpen, setClassManagerOpen] = useState(false);
   const [smartImportOpen, setSmartImportOpen] = useState(false);
   const [profileStudent, setProfileStudent] = useState(null);
@@ -163,26 +164,38 @@ export default function App() {
     []
   );
 
-  // Initial bootstrap: subscribe to Firebase Auth so login persists across reloads & server restarts
+  // Initial bootstrap: subscribe to Firebase Auth; only load classroom data when signed in
   useEffect(() => {
     let mounted = true;
     const unsubscribe = subscribeAuth(async (fbUser) => {
       if (!mounted) return;
       api.clearCache();
       if (fbUser) {
+        setLoading(true);
         setAuthUser({
           id: fbUser.uid,
           fullName: fbUser.displayName || fbUser.email?.split('@')[0] || 'Giáo viên',
           email: fbUser.email || '',
           emailVerified: fbUser.emailVerified,
         });
+        setAuthReady(true);
+        const nextId = await refreshClasses('');
+        if (!mounted) return;
+        await loadClassData(period, nextId);
       } else {
         setAuthUser(null);
+        setClasses([]);
+        setActiveClassId('');
+        setApiActiveClassId('');
+        setStudents([]);
+        setRules([]);
+        setRecords([]);
+        setSettings(null);
+        setStats(null);
+        setApiError('');
+        setLoading(false);
+        setAuthReady(true);
       }
-      setAuthReady(true);
-      const nextId = await refreshClasses('');
-      if (!mounted) return;
-      await loadClassData(period, nextId);
     });
     return () => {
       mounted = false;
@@ -191,16 +204,16 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Reload when user changes period after boot
+  // Reload when signed-in user changes period after boot
   const didBootRef = useRef(false);
   useEffect(() => {
-    if (!authReady) return;
+    if (!authReady || !authUser) return;
     if (!didBootRef.current) {
       didBootRef.current = true;
       return;
     }
     loadClassData(period, activeClassId);
-  }, [authReady, period, activeClassId, loadClassData]);
+  }, [authReady, authUser, period, activeClassId, loadClassData]);
 
   useEffect(() => {
     return () => {
@@ -221,7 +234,10 @@ export default function App() {
 
   const handleAuthenticated = async ({ user, createdClass, mode }) => {
     api.clearCache();
+    setLoading(true);
     setAuthUser(user || null);
+    setActiveView('dashboard');
+    didBootRef.current = true;
     const nextId = await refreshClasses(createdClass?.id || '');
     await loadClassData(period, nextId);
     showToast(
@@ -238,10 +254,24 @@ export default function App() {
       // Ignore sign-out error
     }
     api.clearCache();
+    didBootRef.current = false;
     setAuthUser(null);
-    const nextId = await refreshClasses('');
-    await loadClassData(period, nextId);
-    showToast({ type: 'info', message: 'Đã đăng xuất. Đang hiển thị chế độ lưu tạm trên trình duyệt.' });
+    setAuthOpen(false);
+    setClassManagerOpen(false);
+    setSmartImportOpen(false);
+    setZaloOpen(false);
+    setProfileStudent(null);
+    setActiveView('dashboard');
+    setClasses([]);
+    setActiveClassId('');
+    setApiActiveClassId('');
+    setStudents([]);
+    setRules([]);
+    setRecords([]);
+    setSettings(null);
+    setStats(null);
+    setApiError('');
+    showToast({ type: 'info', message: 'Đã đăng xuất khỏi tài khoản.' });
   };
 
   const handleDataMigrated = async (firstClassId, count) => {
@@ -358,11 +388,34 @@ export default function App() {
     setPreselectedStudentIds([]);
   }, []);
 
+  if (!authReady) {
+    return (
+      <div className="min-h-screen bg-[#f4f7fb] flex flex-col items-center justify-center p-6 text-center gap-3">
+        <div className="w-11 h-11 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-sm">
+          <GraduationCap className="w-6 h-6" />
+        </div>
+        <div className="flex items-center gap-2 text-sm font-medium text-slate-600">
+          <Loader2 className="w-4 h-4 animate-spin text-blue-600" />
+          <span>Đang kiểm tra phiên đăng nhập...</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (!authUser) {
+    return (
+      <>
+        <AuthGate onAuthenticated={handleAuthenticated} />
+        <Toast toast={toast} onDismiss={() => setToast(null)} onUndo={handleUndoBatch} />
+      </>
+    );
+  }
+
   return (
-    <div className="min-h-screen flex bg-[#f4f7fb] text-slate-900">
-      {/* Desktop Sidebar */}
-      <aside className="hidden md:flex md:flex-col md:w-64 bg-white border-r border-slate-200 shrink-0 sticky top-0 h-screen">
-        <div className="h-16 px-5 flex items-center gap-2.5 border-b border-slate-200">
+    <div className="min-h-screen flex bg-[#f4f7fb] text-slate-900 overflow-x-clip">
+      {/* Desktop & Tablet Sidebar */}
+      <aside className="hidden md:flex md:flex-col md:w-56 lg:w-64 bg-white border-r border-slate-200 shrink-0 sticky top-0 h-screen">
+        <div className="h-16 px-4 lg:px-5 flex items-center gap-2.5 border-b border-slate-200">
           <div className="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center shrink-0">
             <GraduationCap className="w-5 h-5" />
           </div>
@@ -433,81 +486,61 @@ export default function App() {
         </nav>
 
         {/* Account footer */}
-        <div className="p-4 border-t border-slate-200 space-y-2.5">
-          {authUser ? (
-            <div className="space-y-2">
-              <div className="min-w-0">
-                <p className="text-xs font-semibold text-slate-900 truncate">{authUser.fullName}</p>
-                <p className="text-[11px] text-slate-500 truncate">{authUser.email}</p>
-                <p className="inline-flex items-center gap-1 text-[10px] font-medium text-emerald-700 mt-0.5">
-                  <Cloud className="w-3 h-3" />
-                  Đã lưu đám mây vĩnh viễn
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-50 border border-slate-200 rounded-lg hover:bg-slate-100 cursor-pointer"
-              >
-                <LogOut className="w-3.5 h-3.5" />
-                Đăng xuất
-              </button>
-            </div>
-          ) : (
-            <div className="space-y-1.5">
-              <p className="text-[11px] text-slate-500">
-                Lưu tạm trên trình duyệt này
+        <div className="p-3.5 lg:p-4 border-t border-slate-200">
+          <div className="space-y-2">
+            <button
+              type="button"
+              onClick={() => setAuthOpen(true)}
+              className="w-full text-left min-w-0 rounded-lg hover:bg-slate-50 p-1 -m-1 transition-colors cursor-pointer"
+            >
+              <p className="text-xs font-semibold text-slate-900 truncate">{authUser.fullName}</p>
+              <p className="text-[11px] text-slate-500 truncate">{authUser.email}</p>
+              <p className="inline-flex items-center gap-1 text-[10px] font-medium text-emerald-700 mt-0.5">
+                <Cloud className="w-3 h-3 shrink-0" />
+                Đã lưu đám mây vĩnh viễn
               </p>
-              <div className="grid grid-cols-2 gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setAuthInitialMode('login');
-                    setAuthOpen(true);
-                  }}
-                  className="inline-flex items-center justify-center gap-1 px-2 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 cursor-pointer"
-                >
-                  <LogIn className="w-3 h-3" />
-                  Đăng nhập
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setAuthInitialMode('register');
-                    setAuthOpen(true);
-                  }}
-                  className="px-2 py-1.5 text-xs font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 cursor-pointer"
-                >
-                  Đăng ký
-                </button>
-              </div>
-            </div>
-          )}
+            </button>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-50 border border-slate-200 rounded-lg hover:bg-slate-100 cursor-pointer"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              Đăng xuất
+            </button>
+          </div>
         </div>
       </aside>
 
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0">
-        {/* Top Bar (compact, clean 3 zones, safe on 390px) */}
-        <header className="h-14 md:h-16 bg-white border-b border-slate-200 sticky top-0 z-30 px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-4">
-          <div className="flex items-center gap-2 min-w-0">
+        {/* Top Bar (clean, never truncates title on 390px phone or 768px tablet) */}
+        <header className="h-14 md:h-16 bg-white border-b border-slate-200 sticky top-0 z-30 px-3 sm:px-5 lg:px-6 flex items-center justify-between gap-2 sm:gap-3">
+          <div className="flex items-center gap-2 min-w-0 flex-1">
             <button
               type="button"
               onClick={() => setClassManagerOpen(true)}
-              aria-label="Quản lý lớp học"
-              className="md:hidden w-7 h-7 rounded-md bg-blue-600 text-white flex items-center justify-center shrink-0 cursor-pointer"
+              aria-label="Quản lý / chuyển lớp học"
+              className="md:hidden inline-flex items-center gap-1.5 pl-1.5 pr-2 py-1 rounded-lg bg-blue-50 border border-blue-200/80 text-blue-700 shrink-0 max-w-[140px] cursor-pointer"
             >
-              <GraduationCap className="w-4 h-4" />
+              <span className="w-5 h-5 rounded-md bg-blue-600 text-white flex items-center justify-center shrink-0">
+                <GraduationCap className="w-3.5 h-3.5" />
+              </span>
+              <span className="text-xs font-semibold truncate">
+                {settings?.className || 'Lớp học'}
+              </span>
+              <ChevronDown className="w-3 h-3 shrink-0 opacity-70" />
             </button>
-            <span className="font-semibold text-sm sm:text-base text-slate-900 truncate whitespace-nowrap">
+
+            <span className="hidden md:inline font-semibold text-sm lg:text-base text-slate-900 whitespace-nowrap truncate">
               {NAV_ITEMS.find((n) => n.id === activeView)?.label}
             </span>
-            <span className="hidden lg:inline text-xs text-slate-400 whitespace-nowrap">
+            <span className="hidden xl:inline text-xs text-slate-400 whitespace-nowrap truncate">
               · {settings?.className || 'Lớp học'}
             </span>
           </div>
 
-          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             {/* Mobile quick actions */}
             <button
               type="button"
@@ -519,26 +552,19 @@ export default function App() {
             </button>
             <button
               type="button"
-              onClick={() => {
-                setAuthInitialMode('login');
-                setAuthOpen(true);
-              }}
-              aria-label={authUser ? `Tài khoản ${authUser.fullName}` : 'Tài khoản giáo viên'}
-              className={`md:hidden p-1.5 rounded-lg border shrink-0 cursor-pointer ${
-                authUser
-                  ? 'text-emerald-700 bg-emerald-50 border-emerald-200'
-                  : 'text-slate-700 bg-slate-100 border-slate-200'
-              }`}
+              onClick={() => setAuthOpen(true)}
+              aria-label={`Tài khoản ${authUser.fullName}`}
+              className="md:hidden p-1.5 rounded-lg border shrink-0 cursor-pointer text-emerald-700 bg-emerald-50 border-emerald-200"
             >
-              {authUser ? <UserCheck className="w-4 h-4" /> : <LogIn className="w-4 h-4" />}
+              <UserCheck className="w-4 h-4" />
             </button>
 
-            {/* Compact select on mobile to prevent title truncation */}
+            {/* Compact select on mobile & portrait tablet so title never clips */}
             <select
               aria-label="Chọn khoảng thời gian"
               value={period}
               onChange={(e) => setPeriod(e.target.value)}
-              className="sm:hidden px-2 py-1.5 text-xs font-medium bg-slate-100 border border-slate-200 rounded-lg text-slate-800"
+              className="lg:hidden px-2 py-1.5 text-xs font-medium bg-slate-100 border border-slate-200 rounded-lg text-slate-800"
             >
               {PERIOD_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -547,8 +573,8 @@ export default function App() {
               ))}
             </select>
 
-            {/* Segmented control on tablet/desktop */}
-            <div className="hidden sm:flex items-center gap-1 p-1 bg-slate-100 rounded-lg">
+            {/* Segmented control on desktop / landscape tablet */}
+            <div className="hidden lg:flex items-center gap-1 p-1 bg-slate-100 rounded-lg">
               {PERIOD_OPTIONS.map((opt) => (
                 <button
                   key={opt.value}
@@ -569,7 +595,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setActiveView('quicklog')}
-                className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+                className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 lg:px-3.5 lg:py-2 text-xs font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
               >
                 <Zap className="w-3.5 h-3.5" />
                 Ghi nhận nhanh
@@ -687,7 +713,7 @@ export default function App() {
       {/* Mobile Bottom Navigation */}
       <nav
         aria-label="Điều hướng di động"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-40 h-[60px] bg-white border-t border-slate-200 grid grid-cols-5"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-40 min-h-[60px] pb-[env(safe-area-inset-bottom)] bg-white border-t border-slate-200 grid grid-cols-5"
       >
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
@@ -719,11 +745,9 @@ export default function App() {
 
       <AuthModal
         isOpen={authOpen}
-        initialMode={authInitialMode}
         authUser={authUser}
         classCount={classes.length}
         onClose={() => setAuthOpen(false)}
-        onAuthenticated={handleAuthenticated}
         onLogout={handleLogout}
         onDataMigrated={handleDataMigrated}
       />

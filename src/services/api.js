@@ -1,15 +1,12 @@
 /**
  * Unified API facade for "Quản Lý Nề Nếp Lớp Học".
- * - Signed-in teachers: persisted permanently in Firebase Firestore (cloudStore).
- * - Guest mode (no account): persisted locally in browser localStorage (guestStore).
+ * - All classroom operations strictly require a signed-in Firebase account (cloudStore).
  * - Smart file parsing (PDF/Word/Excel/Image): uses Express backend /api/import/preview.
  */
 import { auth } from '../firebase.js';
 import { cloudStore, clearCloudCache } from './cloudStore.js';
-import { createGuestStore } from './guestStore.js';
 
 const API_BASE = import.meta.env?.VITE_API_URL || '';
-const guestStore = createGuestStore();
 
 let activeClassId = '';
 
@@ -30,7 +27,10 @@ export function isCloudAuthenticated() {
 }
 
 function getStore() {
-  return auth.currentUser?.uid ? cloudStore : guestStore;
+  if (!auth.currentUser?.uid) {
+    throw new Error('Vui lòng đăng nhập tài khoản để sử dụng ứng dụng.');
+  }
+  return cloudStore;
 }
 
 async function serverRequest(path, options = {}) {

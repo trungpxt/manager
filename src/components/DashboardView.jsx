@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   ResponsiveContainer,
   BarChart,
@@ -47,6 +47,15 @@ export default function DashboardView({
   const [teamMetric, setTeamMetric] = useState('averageScore');
   const [topChartMode, setTopChartMode] = useState('violations');
   const [confirmClearOpen, setConfirmClearOpen] = useState(false);
+  const [isCompactChart, setIsCompactChart] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 520 : false
+  );
+
+  useEffect(() => {
+    const onResize = () => setIsCompactChart(window.innerWidth < 520);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
 
   const kpis = stats?.kpis || {
     totalStudents: 0,
@@ -151,7 +160,7 @@ export default function DashboardView({
 
       {/* KPI Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5">
+        <div className="bg-white rounded-xl border border-slate-200 p-3.5 sm:p-5">
           <p className="text-xs font-medium text-slate-500">Tổng sĩ số</p>
           {loading ? (
             <div className="h-8 w-16 bg-slate-100 rounded mt-2 animate-pulse" />
@@ -161,7 +170,7 @@ export default function DashboardView({
             </p>
           )}
           <p className="text-xs text-slate-500 mt-1.5 tabular-nums">
-            Điểm TB: {kpis.averageScore}đ (tối đa {stats?.settings?.baseScore ?? 100}đ)
+            Điểm TB: {kpis.averageScore}đ / {stats?.settings?.baseScore ?? 100}đ
           </p>
         </div>
 
@@ -209,7 +218,7 @@ export default function DashboardView({
         <>
           <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
             {/* Top Violations / Bonuses Bar Chart */}
-            <div className="bg-white rounded-xl border border-slate-200 p-5">
+            <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5">
               <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                 <div>
                   <h2 className="text-sm font-semibold text-slate-900">
@@ -263,19 +272,24 @@ export default function DashboardView({
                       <BarChart
                         data={chartData}
                         layout="vertical"
-                        margin={{ top: 4, right: 20, left: 8, bottom: 4 }}
+                        margin={{ top: 4, right: 14, left: 0, bottom: 4 }}
                       >
                         <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" horizontal={false} />
                         <XAxis
                           type="number"
                           allowDecimals={false}
-                          tick={{ fontSize: 12, fill: '#64748b' }}
+                          tick={{ fontSize: 11, fill: '#64748b' }}
                         />
                         <YAxis
                           type="category"
                           dataKey="name"
-                          width={162}
-                          tick={{ fontSize: 12, fill: '#334155' }}
+                          width={isCompactChart ? 108 : 150}
+                          tick={{ fontSize: isCompactChart ? 11 : 12, fill: '#334155' }}
+                          tickFormatter={(val) => {
+                            const s = String(val || '');
+                            const maxLen = isCompactChart ? 14 : 22;
+                            return s.length > maxLen ? `${s.slice(0, maxLen - 1)}…` : s;
+                          }}
                         />
                         <Tooltip
                           formatter={(val) => [
@@ -470,16 +484,16 @@ export default function DashboardView({
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="text-left text-xs font-medium text-slate-500 border-b border-slate-100">
-                      <th className="py-2.5 pl-5 pr-2">Họ và tên</th>
-                      <th className="py-2.5 px-2">Tổ</th>
-                      <th className="py-2.5 px-2 text-right">Cộng</th>
-                      <th className="py-2.5 pl-2 pr-5 text-right">Điểm</th>
+                      <th className="py-2.5 pl-4 sm:pl-5 pr-2 min-w-[140px]">Họ và tên</th>
+                      <th className="py-2.5 px-2 whitespace-nowrap">Tổ</th>
+                      <th className="py-2.5 px-2 text-right whitespace-nowrap">Cộng</th>
+                      <th className="py-2.5 pl-2 pr-4 sm:pr-5 text-right whitespace-nowrap">Điểm</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
                     {(stats?.exemplaryStudents || []).map((st, idx) => (
                       <tr key={st.id} className="hover:bg-slate-50/80 transition-colors">
-                        <td className="py-2.5 pl-5 pr-2 font-medium text-slate-900">
+                        <td className="py-2.5 pl-4 sm:pl-5 pr-2 font-medium text-slate-900 whitespace-nowrap">
                           <span className="text-slate-400 font-mono text-xs mr-2">{idx + 1}.</span>
                           {st.fullName}
                         </td>
@@ -511,17 +525,17 @@ export default function DashboardView({
                   <table className="w-full text-sm">
                     <thead>
                       <tr className="text-left text-xs font-medium text-slate-500 border-b border-slate-100">
-                        <th className="py-2.5 pl-5 pr-2">Họ và tên</th>
-                        <th className="py-2.5 px-2">Tổ</th>
-                        <th className="py-2.5 px-2 text-right">Vi phạm</th>
-                        <th className="py-2.5 px-2 text-right">Điểm</th>
-                        <th className="py-2.5 pl-2 pr-5 text-right">Mức</th>
+                        <th className="py-2.5 pl-4 sm:pl-5 pr-2 min-w-[140px]">Họ và tên</th>
+                        <th className="py-2.5 px-2 whitespace-nowrap">Tổ</th>
+                        <th className="py-2.5 px-2 text-right whitespace-nowrap">Vi phạm</th>
+                        <th className="py-2.5 px-2 text-right whitespace-nowrap">Điểm</th>
+                        <th className="py-2.5 pl-2 pr-4 sm:pr-5 text-right whitespace-nowrap">Mức</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
                       {stats.attentionStudents.map((st) => (
                         <tr key={st.id} className="hover:bg-slate-50/80 transition-colors">
-                          <td className="py-2.5 pl-5 pr-2 font-medium text-slate-900">
+                          <td className="py-2.5 pl-4 sm:pl-5 pr-2 font-medium text-slate-900 whitespace-nowrap">
                             {st.fullName}
                           </td>
                           <td className="py-2.5 px-2 text-slate-600 whitespace-nowrap">{st.team}</td>
