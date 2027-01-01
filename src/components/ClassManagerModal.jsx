@@ -106,7 +106,7 @@ export default function ClassManagerModal({
         <button
           type="button"
           onClick={onClose}
-          className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 cursor-pointer"
+          className="px-4 py-2 text-sm font-medium text-ink-secondary bg-surface-elevated border border-line rounded-lg hover:bg-hover cursor-pointer"
         >
           Đóng
         </button>
@@ -114,15 +114,15 @@ export default function ClassManagerModal({
     >
       <div className="space-y-5">
         {/* Create new class form */}
-        <form onSubmit={handleCreate} className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
-          <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-            <Plus className="w-4 h-4 text-blue-600" />
+        <form onSubmit={handleCreate} className="p-4 rounded-xl bg-subtle border border-line space-y-3">
+          <div className="flex items-center gap-2 text-sm font-semibold text-ink">
+            <Plus className="w-4 h-4 text-accent-ink" />
             Tạo lớp học mới
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="sm:col-span-1">
-              <label htmlFor="cls-new-name" className="block text-xs text-slate-600 mb-1">
-                Tên lớp <span className="text-red-600">*</span>
+              <label htmlFor="cls-new-name" className="block text-xs text-ink-secondary mb-1">
+                Tên lớp <span className="text-danger">*</span>
               </label>
               <input
                 id="cls-new-name"
@@ -131,11 +131,11 @@ export default function ClassManagerModal({
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
                 placeholder="VD: 12A30"
-                className="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:border-blue-500"
+                className="w-full px-3 py-2 text-sm bg-surface-elevated text-ink placeholder:text-ink-subtle border border-line rounded-lg focus:border-accent"
               />
             </div>
             <div>
-              <label htmlFor="cls-new-teacher" className="block text-xs text-slate-600 mb-1">
+              <label htmlFor="cls-new-teacher" className="block text-xs text-ink-secondary mb-1">
                 GVCN
               </label>
               <input
@@ -144,11 +144,11 @@ export default function ClassManagerModal({
                 value={newTeacher}
                 onChange={(e) => setNewTeacher(e.target.value)}
                 placeholder="VD: Bùi Anh Khoa"
-                className="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:border-blue-500"
+                className="w-full px-3 py-2 text-sm bg-surface-elevated text-ink placeholder:text-ink-subtle border border-line rounded-lg focus:border-accent"
               />
             </div>
             <div>
-              <label htmlFor="cls-new-year" className="block text-xs text-slate-600 mb-1">
+              <label htmlFor="cls-new-year" className="block text-xs text-ink-secondary mb-1">
                 Năm học
               </label>
               <input
@@ -157,11 +157,11 @@ export default function ClassManagerModal({
                 value={newYear}
                 onChange={(e) => setNewYear(e.target.value)}
                 placeholder="2025 - 2026"
-                className="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:border-blue-500"
+                className="w-full px-3 py-2 text-sm bg-surface-elevated text-ink placeholder:text-ink-subtle border border-line rounded-lg focus:border-accent"
               />
             </div>
             <div>
-              <label htmlFor="cls-new-base" className="block text-xs text-slate-600 mb-1">
+              <label htmlFor="cls-new-base" className="block text-xs text-ink-secondary mb-1">
                 Điểm tối đa
               </label>
               <input
@@ -171,7 +171,7 @@ export default function ClassManagerModal({
                 max={1000}
                 value={newBaseScore}
                 onChange={(e) => setNewBaseScore(e.target.value)}
-                className="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg tabular-nums focus:border-blue-500"
+                className="w-full px-3 py-2 text-sm bg-surface-elevated text-ink border border-line rounded-lg tabular-nums focus:border-accent"
               />
             </div>
           </div>
@@ -179,7 +179,7 @@ export default function ClassManagerModal({
             <button
               type="submit"
               disabled={creating}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 disabled:opacity-50 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-accent rounded-lg hover:bg-accent-hover disabled:opacity-50 cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
               {creating ? 'Đang tạo...' : 'Tạo lớp mới'}
@@ -189,10 +189,10 @@ export default function ClassManagerModal({
 
         {/* Class list */}
         <div className="space-y-2">
-          <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+          <p className="text-xs font-semibold text-ink-muted uppercase tracking-wider">
             Các lớp hiện có ({classes.length})
           </p>
-          <div className="border border-slate-200 rounded-xl divide-y divide-slate-100 overflow-hidden">
+          <div className="border border-line rounded-xl divide-y divide-line-soft overflow-hidden">
             {classes.map((cls) => {
               const isActive = cls.id === activeClassId;
               const isEditing = editingId === cls.id;
@@ -200,7 +200,7 @@ export default function ClassManagerModal({
                 <div
                   key={cls.id}
                   className={`p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
-                    isActive ? 'bg-blue-50/50' : 'bg-white hover:bg-slate-50/70'
+                    isActive ? 'bg-accent-soft' : 'bg-surface hover:bg-hover/60'
                   }`}
                 >
                   {isEditing ? (
@@ -210,7 +210,7 @@ export default function ClassManagerModal({
                         value={editName}
                         onChange={(e) => setEditName(e.target.value)}
                         aria-label="Tên lớp"
-                        className="px-2.5 py-1.5 text-sm border border-blue-300 rounded-lg bg-white"
+                        className="px-2.5 py-1.5 text-sm text-ink border border-accent-border rounded-lg bg-surface-elevated focus:border-accent"
                       />
                       <input
                         type="text"
@@ -218,7 +218,7 @@ export default function ClassManagerModal({
                         onChange={(e) => setEditTeacher(e.target.value)}
                         placeholder="Tên giáo viên chủ nhiệm"
                         aria-label="Giáo viên chủ nhiệm"
-                        className="px-2.5 py-1.5 text-sm border border-slate-200 rounded-lg bg-white"
+                        className="px-2.5 py-1.5 text-sm text-ink placeholder:text-ink-subtle border border-line rounded-lg bg-surface-elevated focus:border-accent"
                       />
                     </div>
                   ) : (
@@ -232,19 +232,19 @@ export default function ClassManagerModal({
                     >
                       <div
                         className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${
-                          isActive ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-500'
+                          isActive ? 'bg-accent text-white' : 'bg-subtle text-ink-muted'
                         }`}
                       >
                         <School className="w-4 h-4" />
                       </div>
                       <div className="min-w-0">
-                        <p className="text-sm font-semibold text-slate-900 flex items-center gap-2">
+                        <p className="text-sm font-semibold text-ink flex items-center gap-2">
                           <span className="truncate">{cls.className}</span>
                           {isActive && (
-                            <span className="text-xs font-medium text-blue-700">Đang chọn</span>
+                            <span className="text-xs font-medium text-accent-ink">Đang chọn</span>
                           )}
                         </p>
-                        <p className="text-xs text-slate-500 tabular-nums mt-0.5">
+                        <p className="text-xs text-ink-muted tabular-nums mt-0.5">
                           {cls.studentCount ?? 0} học sinh · {cls.recordCount ?? 0} bản ghi
                           {cls.teacherName ? ` · GVCN: ${cls.teacherName}` : ''}
                         </p>
@@ -260,7 +260,7 @@ export default function ClassManagerModal({
                           disabled={busy}
                           onClick={() => handleSaveEdit(cls.id)}
                           aria-label="Lưu tên lớp"
-                          className="p-1.5 rounded-md bg-blue-600 text-white hover:bg-blue-700 cursor-pointer"
+                          className="p-1.5 rounded-md bg-accent text-white hover:bg-accent-hover cursor-pointer"
                         >
                           <Check className="w-4 h-4" />
                         </button>
@@ -268,7 +268,7 @@ export default function ClassManagerModal({
                           type="button"
                           onClick={() => setEditingId(null)}
                           aria-label="Hủy sửa"
-                          className="p-1.5 rounded-md border border-slate-200 text-slate-600 hover:bg-slate-100 cursor-pointer"
+                          className="p-1.5 rounded-md border border-line text-ink-secondary hover:bg-hover cursor-pointer"
                         >
                           <X className="w-4 h-4" />
                         </button>
@@ -282,7 +282,7 @@ export default function ClassManagerModal({
                               onSelectClass?.(cls.id);
                               onClose?.();
                             }}
-                            className="px-2.5 py-1.5 text-xs font-medium text-blue-700 bg-white border border-blue-200 rounded-md hover:bg-blue-50 cursor-pointer"
+                            className="px-2.5 py-1.5 text-xs font-medium text-accent-ink bg-surface-elevated border border-accent-border rounded-md hover:bg-accent-soft cursor-pointer"
                           >
                             Mở lớp
                           </button>
@@ -295,7 +295,7 @@ export default function ClassManagerModal({
                             setEditTeacher(cls.teacherName || '');
                           }}
                           aria-label={`Sửa lớp ${cls.className}`}
-                          className="p-1.5 rounded-md text-slate-500 hover:text-blue-700 hover:bg-blue-50 cursor-pointer"
+                          className="p-1.5 rounded-md text-ink-muted hover:text-accent-ink hover:bg-accent-soft cursor-pointer"
                         >
                           <Pencil className="w-4 h-4" />
                         </button>
@@ -305,7 +305,7 @@ export default function ClassManagerModal({
                           onClick={() => setDeletingCls(cls)}
                           title={classes.length <= 1 ? 'Cần giữ lại ít nhất 1 lớp' : 'Xóa lớp'}
                           aria-label={`Xóa lớp ${cls.className}`}
-                          className="p-1.5 rounded-md text-slate-500 hover:text-red-700 hover:bg-red-50 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+                          className="p-1.5 rounded-md text-ink-muted hover:text-danger hover:bg-danger-soft disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -320,8 +320,8 @@ export default function ClassManagerModal({
 
         {/* Inline delete confirmation */}
         {deletingCls && (
-          <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <p className="text-xs text-red-800 leading-relaxed">
+          <div className="p-3.5 rounded-xl bg-danger-soft border border-danger-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <p className="text-xs text-danger leading-relaxed">
               Xóa vĩnh viễn lớp <span className="font-semibold">{deletingCls.className}</span> cùng toàn bộ{' '}
               <span className="font-semibold">{deletingCls.studentCount ?? 0}</span> học sinh và{' '}
               <span className="font-semibold">{deletingCls.recordCount ?? 0}</span> bản ghi?
@@ -330,7 +330,7 @@ export default function ClassManagerModal({
               <button
                 type="button"
                 onClick={() => setDeletingCls(null)}
-                className="px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-md hover:bg-slate-50 cursor-pointer"
+                className="px-3 py-1.5 text-xs font-medium text-ink-secondary bg-surface-elevated border border-line rounded-md hover:bg-hover cursor-pointer"
               >
                 Hủy
               </button>
@@ -338,7 +338,7 @@ export default function ClassManagerModal({
                 type="button"
                 disabled={busy}
                 onClick={handleDelete}
-                className="px-3 py-1.5 text-xs font-semibold text-white bg-red-600 rounded-md hover:bg-red-700 disabled:opacity-50 cursor-pointer"
+                className="px-3 py-1.5 text-xs font-semibold text-white bg-red-700 rounded-md hover:bg-red-800 dark:hover:bg-red-600 disabled:opacity-50 cursor-pointer"
               >
                 Xác nhận xóa
               </button>

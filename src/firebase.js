@@ -63,8 +63,11 @@ export async function testConnection() {
 
 testConnection();
 
+export const FIREBASE_PROJECT_ID = firebaseConfig.projectId || '';
+
 export function mapAuthErrorToVietnamese(error) {
   const code = error?.code || '';
+  const host = typeof window !== 'undefined' ? window.location.hostname : '';
   switch (code) {
     case 'auth/invalid-email':
       return 'Email không đúng định dạng.';
@@ -85,9 +88,9 @@ export function mapAuthErrorToVietnamese(error) {
     case 'auth/network-request-failed':
       return 'Không thể kết nối mạng. Vui lòng kiểm tra Internet.';
     case 'auth/operation-not-allowed':
-      return 'Phương thức Email/Mật khẩu chưa được bật trong Firebase Console. Bạn có thể bấm "Tiếp tục với Google" để đăng nhập ngay, hoặc bật Email/Password trong mục Authentication > Sign-in method.';
+      return `Chưa bật đăng nhập Email/Mật khẩu cho dự án ${FIREBASE_PROJECT_ID}. Hãy bật mục Email/Password trong Firebase Console (Authentication > Sign-in method) hoặc bấm "Tiếp tục với Google" sau khi thêm tên miền.`;
     case 'auth/unauthorized-domain':
-      return 'Tên miền hiện tại chưa được cấp phép trong Firebase Authentication > Settings > Authorized domains.';
+      return `Tên miền "${host}" chưa được thêm vào Authorized domains của dự án ${FIREBASE_PROJECT_ID} (Firebase Console > Authentication > Settings > Authorized domains).`;
     default:
       return error?.message || 'Không thể xác thực tài khoản. Vui lòng thử lại.';
   }

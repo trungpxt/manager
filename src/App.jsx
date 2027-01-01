@@ -20,7 +20,9 @@ import { api, setApiActiveClassId } from './services/api.js';
 import { subscribeAuth, logoutFirebase } from './firebase.js';
 import { PERIOD_OPTIONS } from './utils/formatters.js';
 import { downloadReportExcel } from './utils/excelExport.js';
+import { useTheme } from './utils/useTheme.js';
 import AuthGate from './components/AuthGate.jsx';
+import ThemeToggle from './components/ThemeToggle.jsx';
 import DashboardView from './components/DashboardView.jsx';
 import QuickLogView from './components/QuickLogView.jsx';
 import StudentsView from './components/StudentsView.jsx';
@@ -42,6 +44,7 @@ const NAV_ITEMS = [
 ];
 
 export default function App() {
+  const { theme, toggleTheme } = useTheme();
   const [activeView, setActiveView] = useState('dashboard');
   const [period, setPeriod] = useState('week');
 
@@ -390,12 +393,12 @@ export default function App() {
 
   if (!authReady) {
     return (
-      <div className="min-h-screen bg-[#f4f7fb] flex flex-col items-center justify-center p-6 text-center gap-3">
-        <div className="w-11 h-11 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-sm">
+      <div className="min-h-screen bg-canvas flex flex-col items-center justify-center p-6 text-center gap-3">
+        <div className="w-11 h-11 rounded-xl bg-accent text-white flex items-center justify-center shadow-sm">
           <GraduationCap className="w-6 h-6" />
         </div>
-        <div className="flex items-center gap-2 text-sm font-medium text-slate-600">
-          <Loader2 className="w-4 h-4 animate-spin text-blue-600" />
+        <div className="flex items-center gap-2 text-sm font-medium text-ink-secondary">
+          <Loader2 className="w-4 h-4 animate-spin text-accent-ink" />
           <span>Đang kiểm tra phiên đăng nhập...</span>
         </div>
       </div>
@@ -405,34 +408,34 @@ export default function App() {
   if (!authUser) {
     return (
       <>
-        <AuthGate onAuthenticated={handleAuthenticated} />
+        <AuthGate onAuthenticated={handleAuthenticated} theme={theme} onToggleTheme={toggleTheme} />
         <Toast toast={toast} onDismiss={() => setToast(null)} onUndo={handleUndoBatch} />
       </>
     );
   }
 
   return (
-    <div className="min-h-screen flex bg-[#f4f7fb] text-slate-900 overflow-x-clip">
+    <div className="min-h-screen flex bg-canvas text-ink overflow-x-clip transition-colors duration-200">
       {/* Desktop & Tablet Sidebar */}
-      <aside className="hidden md:flex md:flex-col md:w-56 lg:w-64 bg-white border-r border-slate-200 shrink-0 sticky top-0 h-screen">
-        <div className="h-16 px-4 lg:px-5 flex items-center gap-2.5 border-b border-slate-200">
-          <div className="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center shrink-0">
+      <aside className="hidden md:flex md:flex-col md:w-56 lg:w-64 bg-surface border-r border-line shrink-0 sticky top-0 h-screen transition-colors duration-200">
+        <div className="h-16 px-4 lg:px-5 flex items-center gap-2.5 border-b border-line">
+          <div className="w-8 h-8 rounded-lg bg-accent text-white flex items-center justify-center shrink-0">
             <GraduationCap className="w-5 h-5" />
           </div>
-          <span className="font-bold text-slate-900 text-sm tracking-tight whitespace-nowrap truncate">
+          <span className="font-bold text-ink text-sm tracking-tight whitespace-nowrap truncate">
             Nề Nếp Lớp Học
           </span>
         </div>
 
         {/* Class Switcher */}
-        <div className="p-3 border-b border-slate-100 space-y-2">
-          <div className="flex items-center justify-between text-[11px] font-semibold text-slate-500 uppercase tracking-wider px-1">
+        <div className="p-3 border-b border-line-soft space-y-2">
+          <div className="flex items-center justify-between text-[11px] font-semibold text-ink-muted uppercase tracking-wider px-1">
             <span>Lớp đang quản lý</span>
             <button
               type="button"
               onClick={() => setClassManagerOpen(true)}
               title="Quản lý / Tạo lớp mới"
-              className="inline-flex items-center gap-1 text-blue-600 hover:underline normal-case font-medium cursor-pointer"
+              className="inline-flex items-center gap-1 text-accent-ink hover:underline normal-case font-medium cursor-pointer"
             >
               <Settings2 className="w-3 h-3" />
               Quản lý lớp
@@ -442,7 +445,7 @@ export default function App() {
             aria-label="Chọn lớp học"
             value={activeClassId}
             onChange={(e) => handleSelectClass(e.target.value)}
-            className="w-full px-3 py-2 text-sm font-semibold bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:bg-white focus:border-blue-500"
+            className="w-full px-3 py-2 text-sm font-semibold bg-subtle border border-line rounded-lg text-ink focus:bg-surface-elevated focus:border-accent"
           >
             {classes.map((cls) => (
               <option key={cls.id} value={cls.id}>
@@ -463,21 +466,21 @@ export default function App() {
                 onClick={() => setActiveView(item.id)}
                 className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap cursor-pointer ${
                   active
-                    ? 'bg-blue-50 text-blue-700'
-                    : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                    ? 'bg-accent-soft text-accent-ink'
+                    : 'text-ink-secondary hover:bg-hover hover:text-ink'
                 }`}
               >
-                <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-blue-600' : 'text-slate-400'}`} />
+                <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-accent-ink' : 'text-ink-subtle'}`} />
                 <span>{item.label}</span>
               </button>
             );
           })}
 
-          <div className="pt-3 mt-3 border-t border-slate-100">
+          <div className="pt-3 mt-3 border-t border-line-soft">
             <button
               type="button"
               onClick={() => setSmartImportOpen(true)}
-              className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-semibold text-blue-700 bg-blue-50/70 hover:bg-blue-100/80 transition-colors whitespace-nowrap cursor-pointer"
+              className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-semibold text-accent-ink bg-accent-soft border border-accent-border hover:brightness-95 dark:hover:brightness-110 transition-all whitespace-nowrap cursor-pointer"
             >
               <Upload className="w-4 h-4 shrink-0" />
               <span>Nhập file thông minh</span>
@@ -486,16 +489,16 @@ export default function App() {
         </nav>
 
         {/* Account footer */}
-        <div className="p-3.5 lg:p-4 border-t border-slate-200">
+        <div className="p-3.5 lg:p-4 border-t border-line">
           <div className="space-y-2">
             <button
               type="button"
               onClick={() => setAuthOpen(true)}
-              className="w-full text-left min-w-0 rounded-lg hover:bg-slate-50 p-1 -m-1 transition-colors cursor-pointer"
+              className="w-full text-left min-w-0 rounded-lg hover:bg-hover p-1 -m-1 transition-colors cursor-pointer"
             >
-              <p className="text-xs font-semibold text-slate-900 truncate">{authUser.fullName}</p>
-              <p className="text-[11px] text-slate-500 truncate">{authUser.email}</p>
-              <p className="inline-flex items-center gap-1 text-[10px] font-medium text-emerald-700 mt-0.5">
+              <p className="text-xs font-semibold text-ink truncate">{authUser.fullName}</p>
+              <p className="text-[11px] text-ink-muted truncate">{authUser.email}</p>
+              <p className="inline-flex items-center gap-1 text-[10px] font-medium text-good mt-0.5">
                 <Cloud className="w-3 h-3 shrink-0" />
                 Đã lưu đám mây vĩnh viễn
               </p>
@@ -503,7 +506,7 @@ export default function App() {
             <button
               type="button"
               onClick={handleLogout}
-              className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-50 border border-slate-200 rounded-lg hover:bg-slate-100 cursor-pointer"
+              className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-medium text-ink-secondary bg-subtle border border-line rounded-lg hover:bg-hover hover:text-ink transition-colors cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5" />
               Đăng xuất
@@ -515,15 +518,15 @@ export default function App() {
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Top Bar (clean, never truncates title on 390px phone or 768px tablet) */}
-        <header className="h-14 md:h-16 bg-white border-b border-slate-200 sticky top-0 z-30 px-3 sm:px-5 lg:px-6 flex items-center justify-between gap-2 sm:gap-3">
+        <header className="h-14 md:h-16 bg-surface border-b border-line sticky top-0 z-30 px-3 sm:px-5 lg:px-6 flex items-center justify-between gap-2 sm:gap-3 transition-colors duration-200">
           <div className="flex items-center gap-2 min-w-0 flex-1">
             <button
               type="button"
               onClick={() => setClassManagerOpen(true)}
               aria-label="Quản lý / chuyển lớp học"
-              className="md:hidden inline-flex items-center gap-1.5 pl-1.5 pr-2 py-1 rounded-lg bg-blue-50 border border-blue-200/80 text-blue-700 shrink-0 max-w-[140px] cursor-pointer"
+              className="md:hidden inline-flex items-center gap-1.5 pl-1.5 pr-2 py-1 rounded-lg bg-accent-soft border border-accent-border text-accent-ink shrink-0 max-w-[132px] cursor-pointer"
             >
-              <span className="w-5 h-5 rounded-md bg-blue-600 text-white flex items-center justify-center shrink-0">
+              <span className="w-5 h-5 rounded-md bg-accent text-white flex items-center justify-center shrink-0">
                 <GraduationCap className="w-3.5 h-3.5" />
               </span>
               <span className="text-xs font-semibold truncate">
@@ -532,21 +535,24 @@ export default function App() {
               <ChevronDown className="w-3 h-3 shrink-0 opacity-70" />
             </button>
 
-            <span className="hidden md:inline font-semibold text-sm lg:text-base text-slate-900 whitespace-nowrap truncate">
+            <span className="hidden md:inline font-semibold text-sm lg:text-base text-ink whitespace-nowrap truncate">
               {NAV_ITEMS.find((n) => n.id === activeView)?.label}
             </span>
-            <span className="hidden xl:inline text-xs text-slate-400 whitespace-nowrap truncate">
+            <span className="hidden xl:inline text-xs text-ink-muted whitespace-nowrap truncate">
               · {settings?.className || 'Lớp học'}
             </span>
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            {/* Theme toggle (always accessible on every screen) */}
+            <ThemeToggle theme={theme} onToggle={toggleTheme} className="p-1.5 sm:p-2" />
+
             {/* Mobile quick actions */}
             <button
               type="button"
               onClick={() => setSmartImportOpen(true)}
               aria-label="Nhập file thông minh"
-              className="md:hidden p-1.5 rounded-lg text-blue-700 bg-blue-50 border border-blue-200 shrink-0 cursor-pointer"
+              className="md:hidden p-1.5 rounded-lg text-accent-ink bg-accent-soft border border-accent-border shrink-0 cursor-pointer"
             >
               <Upload className="w-4 h-4" />
             </button>
@@ -554,7 +560,7 @@ export default function App() {
               type="button"
               onClick={() => setAuthOpen(true)}
               aria-label={`Tài khoản ${authUser.fullName}`}
-              className="md:hidden p-1.5 rounded-lg border shrink-0 cursor-pointer text-emerald-700 bg-emerald-50 border-emerald-200"
+              className="md:hidden p-1.5 rounded-lg border shrink-0 cursor-pointer text-good bg-good-soft border-good-border"
             >
               <UserCheck className="w-4 h-4" />
             </button>
@@ -564,7 +570,7 @@ export default function App() {
               aria-label="Chọn khoảng thời gian"
               value={period}
               onChange={(e) => setPeriod(e.target.value)}
-              className="lg:hidden px-2 py-1.5 text-xs font-medium bg-slate-100 border border-slate-200 rounded-lg text-slate-800"
+              className="lg:hidden px-2 py-1.5 text-xs font-medium bg-subtle border border-line rounded-lg text-ink"
             >
               {PERIOD_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -574,7 +580,7 @@ export default function App() {
             </select>
 
             {/* Segmented control on desktop / landscape tablet */}
-            <div className="hidden lg:flex items-center gap-1 p-1 bg-slate-100 rounded-lg">
+            <div className="hidden lg:flex items-center gap-1 p-1 bg-subtle border border-line-soft rounded-lg">
               {PERIOD_OPTIONS.map((opt) => (
                 <button
                   key={opt.value}
@@ -582,8 +588,8 @@ export default function App() {
                   onClick={() => setPeriod(opt.value)}
                   className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     period === opt.value
-                      ? 'bg-white text-slate-900 shadow-sm'
-                      : 'text-slate-600 hover:text-slate-900'
+                      ? 'bg-surface-elevated text-ink shadow-sm'
+                      : 'text-ink-secondary hover:text-ink'
                   }`}
                 >
                   {opt.label}
@@ -595,7 +601,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setActiveView('quicklog')}
-                className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 lg:px-3.5 lg:py-2 text-xs font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+                className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 lg:px-3.5 lg:py-2 text-xs font-semibold text-white bg-accent rounded-lg hover:bg-accent-hover whitespace-nowrap shrink-0 transition-colors cursor-pointer"
               >
                 <Zap className="w-3.5 h-3.5" />
                 Ghi nhận nhanh
@@ -607,7 +613,7 @@ export default function App() {
         {/* Main Viewport */}
         <main className="flex-1 p-4 sm:p-6 pb-24 md:pb-8 max-w-[1400px] w-full mx-auto">
           {apiError && (
-            <div className="mb-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 px-4 py-3 rounded-xl bg-red-50 border border-red-200 text-sm text-red-800">
+            <div className="mb-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 px-4 py-3 rounded-xl bg-danger-soft border border-danger-border text-sm text-danger">
               <div className="flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 shrink-0" />
                 <span>{apiError}</span>
@@ -615,7 +621,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => loadClassData(period, activeClassId)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-red-700 bg-white border border-red-200 rounded-lg hover:bg-red-50 self-start sm:self-auto cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-danger bg-surface border border-danger-border rounded-lg hover:bg-hover self-start sm:self-auto cursor-pointer"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
                 Thử lại
@@ -628,6 +634,7 @@ export default function App() {
               stats={stats}
               loading={loading}
               period={period}
+              theme={theme}
               onClearDemo={handleClearDemo}
               onRestoreDemo={handleRestoreDemo}
               onOpenZalo={handleOpenZalo}
@@ -713,7 +720,7 @@ export default function App() {
       {/* Mobile Bottom Navigation */}
       <nav
         aria-label="Điều hướng di động"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-40 min-h-[60px] pb-[env(safe-area-inset-bottom)] bg-white border-t border-slate-200 grid grid-cols-5"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-40 min-h-[60px] pb-[env(safe-area-inset-bottom)] bg-surface border-t border-line grid grid-cols-5 transition-colors duration-200"
       >
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
@@ -724,7 +731,7 @@ export default function App() {
               type="button"
               onClick={() => setActiveView(item.id)}
               className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium cursor-pointer ${
-                active ? 'text-blue-600' : 'text-slate-500'
+                active ? 'text-accent-ink' : 'text-ink-muted'
               }`}
             >
               <Icon className="w-4 h-4" />

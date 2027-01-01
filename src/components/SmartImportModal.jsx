@@ -146,7 +146,7 @@ export default function SmartImportModal({
             type="button"
             disabled={parsing || committing}
             onClick={handleClose}
-            className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 cursor-pointer"
+            className="px-4 py-2 text-sm font-medium text-ink-secondary bg-surface-elevated border border-line rounded-lg hover:bg-hover cursor-pointer"
           >
             Đóng
           </button>
@@ -155,7 +155,7 @@ export default function SmartImportModal({
               type="button"
               disabled={committing}
               onClick={handleCommit}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 disabled:opacity-50 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-white bg-accent rounded-lg hover:bg-accent-hover disabled:opacity-50 cursor-pointer"
             >
               {committing && <Loader2 className="w-4 h-4 animate-spin" />}
               {committing
@@ -184,8 +184,8 @@ export default function SmartImportModal({
           }}
           className={`border-2 border-dashed rounded-xl p-6 text-center transition-colors ${
             dragActive
-              ? 'border-blue-500 bg-blue-50'
-              : 'border-slate-300 bg-slate-50/70 hover:border-slate-400'
+              ? 'border-accent bg-accent-soft'
+              : 'border-line bg-subtle hover:border-ink-subtle'
           }`}
         >
           <input
@@ -202,32 +202,32 @@ export default function SmartImportModal({
 
           {parsing ? (
             <div className="py-3 space-y-2">
-              <Loader2 className="w-7 h-7 text-blue-600 animate-spin mx-auto" />
-              <p className="text-sm font-medium text-slate-800">
+              <Loader2 className="w-7 h-7 text-accent-ink animate-spin mx-auto" />
+              <p className="text-sm font-medium text-ink">
                 Đang tự động nhận diện loại file và trích xuất bảng...
               </p>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-ink-muted">
                 File ảnh hoặc PDF scan sẽ mất thêm vài giây để nhận diện chữ.
               </p>
             </div>
           ) : (
             <>
-              <div className="flex items-center justify-center gap-3 text-slate-400 mb-2">
+              <div className="flex items-center justify-center gap-3 text-ink-subtle mb-2">
                 <FileText className="w-6 h-6" />
                 <FileSpreadsheet className="w-6 h-6" />
                 <ImageIcon className="w-6 h-6" />
               </div>
-              <p className="text-sm font-semibold text-slate-800">
+              <p className="text-sm font-semibold text-ink">
                 Kéo thả tệp bất kỳ vào đây hoặc chọn từ máy
               </p>
-              <p className="text-xs text-slate-500 mt-1 mb-3">
+              <p className="text-xs text-ink-muted mt-1 mb-3">
                 Tự phân biệt <strong>Danh sách học sinh</strong> (Excel mẫu, có cột Tên đăng nhập/Mật khẩu)
                 và <strong>Thống kê vi phạm / khen thưởng</strong> (PDF VietSchool, Word, Ảnh, Excel)
               </p>
               <button
                 type="button"
                 onClick={() => inputRef.current?.click()}
-                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-blue-700 bg-white border border-blue-200 rounded-lg hover:bg-blue-50 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-accent-ink bg-surface-elevated border border-accent-border rounded-lg hover:bg-accent-soft cursor-pointer"
               >
                 <Upload className="w-3.5 h-3.5" />
                 Chọn tệp (.pdf, .xlsx, .csv, .docx, .png, .jpg)
@@ -240,42 +240,42 @@ export default function SmartImportModal({
         {preview && (
           <div className="space-y-4">
             {/* Summary Strip */}
-            <div className="p-4 rounded-xl bg-blue-50/60 border border-blue-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="p-4 rounded-xl bg-accent-soft border border-accent-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="space-y-1">
-                <div className="flex flex-wrap items-center gap-2 text-sm font-semibold text-slate-900">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                <div className="flex flex-wrap items-center gap-2 text-sm font-semibold text-ink">
+                  <CheckCircle2 className="w-4 h-4 text-good shrink-0" />
                   <span>
                     Đã nhận diện:{' '}
                     {isStudents ? 'Danh sách học sinh' : 'Thống kê vi phạm & khen thưởng'}
                   </span>
-                  <span className="text-xs font-normal text-slate-500">
+                  <span className="text-xs font-normal text-ink-muted">
                     ({SOURCE_LABELS[preview.source] || preview.source})
                   </span>
                 </div>
-                <p className="text-xs text-slate-600 tabular-nums">
-                  Tệp <span className="font-medium text-slate-800">{preview.fileName}</span> ·{' '}
-                  <span className="font-semibold text-emerald-700">{preview.validCount}</span> dòng hợp lệ
+                <p className="text-xs text-ink-secondary tabular-nums">
+                  Tệp <span className="font-medium text-ink">{preview.fileName}</span> ·{' '}
+                  <span className="font-semibold text-good">{preview.validCount}</span> dòng hợp lệ
                   {preview.className ? (
                     <>
                       {' '}
-                      · Lớp phát hiện: <strong className="text-slate-900">{preview.className}</strong>
+                      · Lớp phát hiện: <strong className="text-ink">{preview.className}</strong>
                     </>
                   ) : null}
                   {preview.teacherName ? (
                     <>
                       {' '}
-                      · GVCN: <strong className="text-slate-900">{preview.teacherName}</strong>
+                      · GVCN: <strong className="text-ink">{preview.teacherName}</strong>
                     </>
                   ) : null}
                   {!isStudents && (
                     <>
                       {' '}
                       · Tổng HK:{' '}
-                      <strong className="text-red-700 font-mono">
+                      <strong className="text-danger font-mono">
                         {formatSignedPoints(preview.totalPointsHK)}
                       </strong>
                       {' '}· Tổng TĐ:{' '}
-                      <strong className="text-red-700 font-mono">
+                      <strong className="text-danger font-mono">
                         {formatSignedPoints(preview.totalPointsTD)}
                       </strong>
                     </>
@@ -285,8 +285,8 @@ export default function SmartImportModal({
             </div>
 
             {hasAnyPassword && (
-              <div className="flex items-start gap-2 p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-700">
-                <Lock className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+              <div className="flex items-start gap-2 p-3 rounded-lg bg-subtle border border-line text-xs text-ink-secondary">
+                <Lock className="w-4 h-4 text-good shrink-0 mt-0.5" />
                 <span>
                   Phát hiện cột <strong>Mật khẩu</strong> trong file Excel. Để bảo mật, hệ thống sẽ
                   <strong> mã hóa một chiều</strong> (không lưu hoặc hiển thị lại mật khẩu gốc).
@@ -295,25 +295,27 @@ export default function SmartImportModal({
             )}
 
             {/* Import Options */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 p-4 rounded-xl bg-white border border-slate-200">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 p-4 rounded-xl bg-surface-elevated border border-line">
               {/* Target class */}
               <div className="space-y-2">
-                <p className="text-xs font-semibold text-slate-700">Đích nhập dữ liệu</p>
-                <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+                <p className="text-xs font-semibold text-ink">Đích nhập dữ liệu</p>
+                <label className="flex items-center gap-2 text-xs text-ink-secondary cursor-pointer">
                   <input
                     type="radio"
                     name="target-mode"
                     checked={targetMode === 'active'}
                     onChange={() => setTargetMode('active')}
+                    className="accent-accent"
                   />
                   Nhập vào lớp hiện tại ({activeClassName || 'Lớp hiện tại'})
                 </label>
-                <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+                <label className="flex items-center gap-2 text-xs text-ink-secondary cursor-pointer">
                   <input
                     type="radio"
                     name="target-mode"
                     checked={targetMode === 'create_class'}
                     onChange={() => setTargetMode('create_class')}
+                    className="accent-accent"
                   />
                   Tạo lớp học mới tự động
                 </label>
@@ -323,22 +325,23 @@ export default function SmartImportModal({
                     value={newClassName}
                     onChange={(e) => setNewClassName(e.target.value)}
                     placeholder="Tên lớp mới (VD: 12A30)"
-                    className="w-full px-3 py-1.5 text-xs border border-blue-300 rounded-lg bg-blue-50/30"
+                    className="w-full px-3 py-1.5 text-xs text-ink placeholder:text-ink-subtle border border-accent-border rounded-lg bg-accent-soft/50 focus:border-accent"
                   />
                 )}
               </div>
 
               {/* Mode options */}
               <div className="space-y-2">
-                <p className="text-xs font-semibold text-slate-700">Tùy chọn xử lý</p>
+                <p className="text-xs font-semibold text-ink">Tùy chọn xử lý</p>
                 {isStudents ? (
-                  <div className="flex flex-wrap gap-3 text-xs text-slate-700">
+                  <div className="flex flex-wrap gap-3 text-xs text-ink-secondary">
                     <label className="flex items-center gap-1.5 cursor-pointer">
                       <input
                         type="radio"
                         name="team-mode"
                         checked={teamMode === 'distribute'}
                         onChange={() => setTeamMode('distribute')}
+                        className="accent-accent"
                       />
                       Chia đều 4 Tổ (nếu thiếu cột Tổ)
                     </label>
@@ -348,12 +351,13 @@ export default function SmartImportModal({
                         name="team-mode"
                         checked={teamMode === 'single'}
                         onChange={() => setTeamMode('single')}
+                        className="accent-accent"
                       />
                       Đặt tất cả vào Tổ 1
                     </label>
                   </div>
                 ) : (
-                  <div className="space-y-1.5 text-xs text-slate-700">
+                  <div className="space-y-1.5 text-xs text-ink-secondary">
                     <div className="flex flex-wrap gap-3">
                       <label className="flex items-center gap-1.5 cursor-pointer">
                         <input
@@ -361,6 +365,7 @@ export default function SmartImportModal({
                           name="score-col"
                           checked={scoreColumn === 'hk'}
                           onChange={() => setScoreColumn('hk')}
+                          className="accent-accent"
                         />
                         Dùng Điểm HK ({formatSignedPoints(preview.totalPointsHK)})
                       </label>
@@ -370,6 +375,7 @@ export default function SmartImportModal({
                           name="score-col"
                           checked={scoreColumn === 'td'}
                           onChange={() => setScoreColumn('td')}
+                          className="accent-accent"
                         />
                         Dùng Điểm TĐ ({formatSignedPoints(preview.totalPointsTD)})
                       </label>
@@ -379,20 +385,22 @@ export default function SmartImportModal({
                         type="checkbox"
                         checked={autoCreateStudents}
                         onChange={(e) => setAutoCreateStudents(e.target.checked)}
+                        className="accent-accent"
                       />
                       Tự thêm học sinh chưa có trong lớp ({preview.newStudentCount ?? 0} em mới)
                     </label>
                   </div>
                 )}
 
-                <div className="flex flex-wrap items-center gap-3 text-xs text-slate-700 pt-1">
-                  <span className="text-slate-500">Khi trùng:</span>
+                <div className="flex flex-wrap items-center gap-3 text-xs text-ink-secondary pt-1">
+                  <span className="text-ink-muted">Khi trùng:</span>
                   <label className="flex items-center gap-1.5 cursor-pointer">
                     <input
                       type="radio"
                       name="dup-mode"
                       checked={duplicateMode === 'skip'}
                       onChange={() => setDuplicateMode('skip')}
+                      className="accent-accent"
                     />
                     Bỏ qua trùng ({preview.duplicateCount ?? 0})
                   </label>
@@ -402,6 +410,7 @@ export default function SmartImportModal({
                       name="dup-mode"
                       checked={duplicateMode === 'overwrite'}
                       onChange={() => setDuplicateMode('overwrite')}
+                      className="accent-accent"
                     />
                     {isStudents ? 'Ghi đè thông tin' : 'Vẫn nhập tất cả'}
                   </label>
@@ -410,7 +419,7 @@ export default function SmartImportModal({
             </div>
 
             {preview.duplicateCount > 0 && targetMode === 'active' && (
-              <div className="flex items-center gap-2 text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+              <div className="flex items-center gap-2 text-xs text-warn bg-warn-soft border border-warn-border rounded-lg px-3 py-2">
                 <AlertCircle className="w-4 h-4 shrink-0" />
                 Phát hiện {preview.duplicateCount} dòng trùng với lớp hiện tại. Chọn “Bỏ qua trùng” để tránh trừ điểm 2 lần.
               </div>
@@ -418,15 +427,15 @@ export default function SmartImportModal({
 
             {/* Preview table */}
             <div className="space-y-1.5">
-              <div className="flex items-center justify-between text-xs text-slate-500">
+              <div className="flex items-center justify-between text-xs text-ink-muted">
                 <span>
                   Xem trước {previewRows.length} / {totalCount} dòng
                   {totalCount > 50 ? ' (hiển thị 50 dòng đầu, khi xác nhận sẽ nhập đầy đủ)' : ''}
                 </span>
               </div>
-              <div className="border border-slate-200 rounded-xl overflow-auto max-h-72">
+              <div className="border border-line rounded-xl overflow-auto max-h-72 bg-surface">
                 <table className="w-full text-xs">
-                  <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 sticky top-0">
+                  <thead className="bg-subtle border-b border-line text-ink-secondary sticky top-0">
                     {isStudents ? (
                       <tr>
                         <th className="py-2 px-3 text-left">STT</th>
@@ -447,25 +456,25 @@ export default function SmartImportModal({
                       </tr>
                     )}
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-line-soft">
                     {isStudents
                       ? previewRows.map((s) => (
                           <tr
                             key={s.index}
-                            className={s.isDuplicate && targetMode === 'active' ? 'bg-amber-50/70' : 'bg-white'}
+                            className={s.isDuplicate && targetMode === 'active' ? 'bg-warn-soft' : 'bg-surface'}
                           >
-                            <td className="py-2 px-3 font-mono text-slate-400">{s.index}</td>
-                            <td className="py-2 px-3 font-medium text-slate-900">{s.fullName}</td>
-                            <td className="py-2 px-3 font-mono text-slate-600">{s.username || '—'}</td>
-                            <td className="py-2 px-3">{s.team || '(tự chia)'}</td>
-                            <td className="py-2 px-3 text-slate-500">
+                            <td className="py-2 px-3 font-mono text-ink-subtle">{s.index}</td>
+                            <td className="py-2 px-3 font-medium text-ink">{s.fullName}</td>
+                            <td className="py-2 px-3 font-mono text-ink-secondary">{s.username || '—'}</td>
+                            <td className="py-2 px-3 text-ink-secondary">{s.team || '(tự chia)'}</td>
+                            <td className="py-2 px-3 text-ink-muted">
                               {s.hasPassword ? 'Sẽ mã hóa' : '—'}
                             </td>
                             <td className="py-2 px-3">
                               {s.isDuplicate && targetMode === 'active' ? (
-                                <span className="text-amber-700 font-medium">{s.duplicateReason}</span>
+                                <span className="text-warn font-medium">{s.duplicateReason}</span>
                               ) : (
-                                <span className="text-emerald-700 font-medium">Hợp lệ</span>
+                                <span className="text-good font-medium">Hợp lệ</span>
                               )}
                             </td>
                           </tr>
@@ -476,27 +485,27 @@ export default function SmartImportModal({
                           return (
                             <tr
                               key={v.index}
-                              className={v.isDuplicate && targetMode === 'active' ? 'bg-amber-50/70' : 'bg-white'}
+                              className={v.isDuplicate && targetMode === 'active' ? 'bg-warn-soft' : 'bg-surface'}
                             >
-                              <td className="py-2 px-3 font-mono text-slate-400">{v.index}</td>
-                              <td className="py-2 px-3 font-medium text-slate-900 whitespace-nowrap">
+                              <td className="py-2 px-3 font-mono text-ink-subtle">{v.index}</td>
+                              <td className="py-2 px-3 font-medium text-ink whitespace-nowrap">
                                 {v.studentName}
                                 {!v.studentMatched && targetMode === 'active' && (
-                                  <span className="ml-1 text-[10px] text-blue-600">(mới)</span>
+                                  <span className="ml-1 text-[10px] text-accent-ink">(mới)</span>
                                 )}
                               </td>
-                              <td className="py-2 px-3 text-slate-800">{v.ruleName}</td>
-                              <td className="py-2 px-3 font-mono whitespace-nowrap">
+                              <td className="py-2 px-3 text-ink-secondary">{v.ruleName}</td>
+                              <td className="py-2 px-3 font-mono text-ink-secondary whitespace-nowrap">
                                 {formatDateVN(v.date)}
                               </td>
                               <td
                                 className={`py-2 px-3 text-right font-mono font-semibold whitespace-nowrap ${
-                                  isBonus ? 'text-emerald-700' : 'text-red-600'
+                                  isBonus ? 'text-good' : 'text-danger'
                                 }`}
                               >
                                 {formatSignedPoints(pts)}
                               </td>
-                              <td className="py-2 px-3 text-slate-500 max-w-[180px] truncate">
+                              <td className="py-2 px-3 text-ink-muted max-w-[180px] truncate">
                                 {v.note || '—'}
                               </td>
                             </tr>

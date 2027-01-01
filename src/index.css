@@ -1,15 +1,122 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
-@theme {
+:root {
+  /* Eye-comfort calm sage-slate light palette (low glare, matte paper feel) */
+  --app-canvas: #e6ebe9;
+  --app-surface: #f3f5f4;
+  --app-surface-elevated: #f8faf9;
+  --app-subtle: #e9eeec;
+  --app-hover: #dfe6e3;
+  --app-line: #cad3cf;
+  --app-line-soft: #d7dfdc;
+
+  --app-ink: #1e2b2a;
+  --app-ink-secondary: #3f504e;
+  --app-ink-muted: #586a67;
+  --app-ink-subtle: #6f817e;
+
+  --app-accent: #2c628f;
+  --app-accent-hover: #235076;
+  --app-accent-soft: #dee9f1;
+  --app-accent-border: #b8cedf;
+  --app-accent-ink: #1e4e75;
+
+  --app-good: #1e6b52;
+  --app-good-soft: #deefe8;
+  --app-good-border: #b8dcce;
+
+  --app-warn: #8f570a;
+  --app-warn-soft: #f5ebd7;
+  --app-warn-border: #e4cfa6;
+
+  --app-danger: #9e3131;
+  --app-danger-hover: #872929;
+  --app-danger-soft: #f4e2e2;
+  --app-danger-border: #e2bebe;
+
+  color-scheme: light;
+}
+
+.dark {
+  /* Restful deep charcoal-slate dark palette (low fatigue, no pitch-black halation) */
+  --app-canvas: #12181b;
+  --app-surface: #1b2428;
+  --app-surface-elevated: #212c31;
+  --app-subtle: #232f35;
+  --app-hover: #2a373e;
+  --app-line: #314048;
+  --app-line-soft: #26333a;
+
+  --app-ink: #dfe7e6;
+  --app-ink-secondary: #b4c2c0;
+  --app-ink-muted: #8a9c9a;
+  --app-ink-subtle: #718381;
+
+  --app-accent: #3470a3;
+  --app-accent-hover: #3f7fb5;
+  --app-accent-soft: #1d3244;
+  --app-accent-border: #2e4e69;
+  --app-accent-ink: #8ec1ea;
+
+  --app-good: #6bc9a2;
+  --app-good-soft: #183129;
+  --app-good-border: #275041;
+
+  --app-warn: #e5b567;
+  --app-warn-soft: #332816;
+  --app-warn-border: #554222;
+
+  --app-danger: #ea8888;
+  --app-danger-hover: #c94e4e;
+  --app-danger-soft: #381e1e;
+  --app-danger-border: #5d3030;
+
+  color-scheme: dark;
+}
+
+@theme inline {
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-canvas: var(--app-canvas);
+  --color-surface: var(--app-surface);
+  --color-surface-elevated: var(--app-surface-elevated);
+  --color-subtle: var(--app-subtle);
+  --color-hover: var(--app-hover);
+  --color-line: var(--app-line);
+  --color-line-soft: var(--app-line-soft);
+
+  --color-ink: var(--app-ink);
+  --color-ink-secondary: var(--app-ink-secondary);
+  --color-ink-muted: var(--app-ink-muted);
+  --color-ink-subtle: var(--app-ink-subtle);
+
+  --color-accent: var(--app-accent);
+  --color-accent-hover: var(--app-accent-hover);
+  --color-accent-soft: var(--app-accent-soft);
+  --color-accent-border: var(--app-accent-border);
+  --color-accent-ink: var(--app-accent-ink);
+
+  --color-good: var(--app-good);
+  --color-good-soft: var(--app-good-soft);
+  --color-good-border: var(--app-good-border);
+
+  --color-warn: var(--app-warn);
+  --color-warn-soft: var(--app-warn-soft);
+  --color-warn-border: var(--app-warn-border);
+
+  --color-danger: var(--app-danger);
+  --color-danger-hover: var(--app-danger-hover);
+  --color-danger-soft: var(--app-danger-soft);
+  --color-danger-border: var(--app-danger-border);
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
-    background-color: #f4f7fb;
-    color: #0f172a;
+    background-color: var(--app-canvas);
+    color: var(--app-ink);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -17,8 +124,10 @@
   body {
     margin: 0;
     min-height: 100vh;
-    background-color: #f4f7fb;
-    color: #0f172a;
+    background-color: var(--app-canvas);
+    color: var(--app-ink);
+    transition: background-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+      color 180ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   button,
@@ -26,12 +135,17 @@
   input,
   select,
   textarea {
-    outline-color: #2563eb;
+    outline-color: var(--app-accent);
   }
 
   :focus-visible {
-    outline: 2px solid #2563eb;
+    outline: 2px solid var(--app-accent);
     outline-offset: 2px;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--app-ink-subtle);
   }
 }
 

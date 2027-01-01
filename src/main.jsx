@@ -23,14 +23,14 @@ class ErrorBoundary extends Component {
         friendly = 'Đã vượt hạn mức truy cập dữ liệu hôm nay. Vui lòng thử lại vào ngày mai.';
       }
       return (
-        <div className="min-h-screen flex items-center justify-center bg-[#f4f7fb] p-6">
-          <div className="max-w-md w-full bg-white border border-slate-200 rounded-2xl p-6 text-center space-y-4">
-            <h1 className="text-lg font-bold text-slate-900">Không thể tải ứng dụng</h1>
-            <p className="text-sm text-slate-600">{friendly}</p>
+        <div className="min-h-screen flex items-center justify-center bg-canvas p-6">
+          <div className="max-w-md w-full bg-surface border border-line rounded-2xl p-6 text-center space-y-4">
+            <h1 className="text-lg font-bold text-ink">Không thể tải ứng dụng</h1>
+            <p className="text-sm text-ink-secondary">{friendly}</p>
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="px-4 py-2 text-sm font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 cursor-pointer"
+              className="px-4 py-2 text-sm font-semibold text-white bg-accent rounded-lg hover:bg-accent-hover cursor-pointer"
             >
               Tải lại trang
             </button>

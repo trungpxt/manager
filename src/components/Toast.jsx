@@ -5,16 +5,16 @@ export default function Toast({ toast, onDismiss, onUndo }) {
 
   const styles = {
     success: {
-      container: 'bg-slate-900 text-white border-slate-800',
+      container: 'bg-[#1e2b2a] dark:bg-[#2a373e] text-[#f3f5f4] border-[#314048]',
       icon: <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />,
     },
     error: {
-      container: 'bg-red-700 text-white border-red-800',
-      icon: <AlertCircle className="w-4 h-4 text-red-100 shrink-0" />,
+      container: 'bg-red-800 dark:bg-red-900 text-[#fff5f5] border-red-700',
+      icon: <AlertCircle className="w-4 h-4 text-red-200 shrink-0" />,
     },
     info: {
-      container: 'bg-slate-800 text-white border-slate-700',
-      icon: <Info className="w-4 h-4 text-blue-300 shrink-0" />,
+      container: 'bg-[#25363b] dark:bg-[#2a373e] text-[#f3f5f4] border-[#384b52]',
+      icon: <Info className="w-4 h-4 text-sky-300 shrink-0" />,
     },
   };
 

@@ -11,16 +11,21 @@ import {
   Zap,
   FileSpreadsheet,
   ShieldCheck,
+  ExternalLink,
+  Copy,
+  Check,
 } from 'lucide-react';
 import {
+  FIREBASE_PROJECT_ID,
   signInWithGoogle,
   registerWithEmail,
   loginWithEmail,
   mapAuthErrorToVietnamese,
 } from '../firebase.js';
 import { provisionNewTeacherWorkspace } from '../services/cloudStore.js';
+import ThemeToggle from './ThemeToggle.jsx';
 
-export default function AuthGate({ onAuthenticated }) {
+export default function AuthGate({ onAuthenticated, theme = 'light', onToggleTheme }) {
   const [mode, setMode] = useState('login');
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -32,9 +37,30 @@ export default function AuthGate({ onAuthenticated }) {
   const [submitting, setSubmitting] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError] = useState('');
+  const [errorCode, setErrorCode] = useState('');
+  const [copiedHost, setCopiedHost] = useState(false);
+
+  const currentHost = typeof window !== 'undefined' ? window.location.hostname : '';
+
+  const handleCopyHost = async () => {
+    if (!currentHost) return;
+    try {
+      await navigator.clipboard.writeText(currentHost);
+    } catch {
+      const el = document.createElement('textarea');
+      el.value = currentHost;
+      document.body.appendChild(el);
+      el.select();
+      document.execCommand('copy');
+      el.remove();
+    }
+    setCopiedHost(true);
+    setTimeout(() => setCopiedHost(false), 2000);
+  };
 
   const handleGoogleSignIn = async () => {
     setError('');
+    setErrorCode('');
     setGoogleLoading(true);
     try {
       const fbUser = await signInWithGoogle();
@@ -53,6 +79,7 @@ export default function AuthGate({ onAuthenticated }) {
         mode: 'google',
       });
     } catch (err) {
+      setErrorCode(err?.code || '');
       setError(mapAuthErrorToVietnamese(err));
     } finally {
       setGoogleLoading(false);
@@ -62,6 +89,7 @@ export default function AuthGate({ onAuthenticated }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    setErrorCode('');
 
     if (!email.trim() || !password) {
       setError('Vui lòng nhập đầy đủ email và mật khẩu.');
@@ -130,6 +158,7 @@ export default function AuthGate({ onAuthenticated }) {
       setPassword('');
       setConfirmPassword('');
     } catch (err) {
+      setErrorCode(err?.code || '');
       setError(mapAuthErrorToVietnamese(err));
     } finally {
       setSubmitting(false);
@@ -137,61 +166,67 @@ export default function AuthGate({ onAuthenticated }) {
   };
 
   return (
-    <div className="min-h-screen bg-[#f4f7fb] flex flex-col justify-center px-4 py-8 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-canvas text-ink flex flex-col justify-center px-4 py-14 sm:px-6 lg:px-8 relative transition-colors duration-200">
+      {onToggleTheme && (
+        <div className="fixed top-4 right-4 z-20">
+          <ThemeToggle theme={theme} onToggle={onToggleTheme} showLabel />
+        </div>
+      )}
+
       <div className="w-full max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
         {/* Left / Top Brand & Value Proposition */}
         <section className="lg:col-span-6 space-y-5 text-center lg:text-left">
           <div className="inline-flex items-center gap-3 justify-center lg:justify-start">
-            <div className="w-11 h-11 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-sm shrink-0">
+            <div className="w-11 h-11 rounded-xl bg-accent text-white flex items-center justify-center shadow-sm shrink-0">
               <GraduationCap className="w-6 h-6" />
             </div>
             <div className="text-left">
-              <p className="text-lg font-bold text-slate-900 tracking-tight leading-tight">
+              <p className="text-lg font-bold text-ink tracking-tight leading-tight">
                 Quản Lý Nề Nếp Lớp Học
               </p>
-              <p className="text-xs text-slate-500">Dành cho giáo viên chủ nhiệm</p>
+              <p className="text-xs text-ink-muted">Dành cho giáo viên chủ nhiệm</p>
             </div>
           </div>
 
-          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900 tracking-tight leading-tight text-balance">
+          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-ink tracking-tight leading-tight text-balance">
             Theo dõi nề nếp nhanh gọn, lưu trữ an toàn trên đám mây
           </h1>
 
-          <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-lg mx-auto lg:mx-0">
+          <p className="text-sm sm:text-base text-ink-secondary leading-relaxed max-w-lg mx-auto lg:mx-0">
             Đăng nhập bằng tài khoản giáo viên để bắt đầu quản lý danh sách học sinh, ghi nhận
             vi phạm hoặc điểm cộng theo lô và xuất báo cáo tức thì.
           </p>
 
           <ul className="hidden sm:grid grid-cols-1 gap-3 pt-1 max-w-md mx-auto lg:mx-0 text-left">
             <li className="flex items-start gap-3">
-              <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 mt-0.5">
+              <div className="w-8 h-8 rounded-lg bg-accent-soft text-accent-ink flex items-center justify-center shrink-0 mt-0.5">
                 <Cloud className="w-4 h-4" />
               </div>
               <div>
-                <p className="text-sm font-semibold text-slate-900">Đồng bộ vĩnh viễn mọi thiết bị</p>
-                <p className="text-xs text-slate-500">
+                <p className="text-sm font-semibold text-ink">Đồng bộ vĩnh viễn mọi thiết bị</p>
+                <p className="text-xs text-ink-muted">
                   Dữ liệu lớp học gắn với tài khoản riêng, mở lại bất cứ lúc nào.
                 </p>
               </div>
             </li>
             <li className="flex items-start gap-3">
-              <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 mt-0.5">
+              <div className="w-8 h-8 rounded-lg bg-good-soft text-good flex items-center justify-center shrink-0 mt-0.5">
                 <Zap className="w-4 h-4" />
               </div>
               <div>
-                <p className="text-sm font-semibold text-slate-900">Ghi nhận siêu tốc & lệnh tự nhiên</p>
-                <p className="text-xs text-slate-500">
+                <p className="text-sm font-semibold text-ink">Ghi nhận siêu tốc & lệnh tự nhiên</p>
+                <p className="text-xs text-ink-muted">
                   Chọn nhanh cả tổ hoặc gõ lệnh ngắn để cộng/trừ điểm trong 2 giây.
                 </p>
               </div>
             </li>
             <li className="flex items-start gap-3">
-              <div className="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center shrink-0 mt-0.5">
+              <div className="w-8 h-8 rounded-lg bg-subtle text-ink-secondary flex items-center justify-center shrink-0 mt-0.5">
                 <FileSpreadsheet className="w-4 h-4" />
               </div>
               <div>
-                <p className="text-sm font-semibold text-slate-900">Nhập PDF/Excel/Word & xuất báo cáo</p>
-                <p className="text-xs text-slate-500">
+                <p className="text-sm font-semibold text-ink">Nhập PDF/Excel/Word & xuất báo cáo</p>
+                <p className="text-xs text-ink-muted">
                   Tự nhận diện bảng thống kê, soạn sẵn tin nhắn Zalo và Excel 3 sheet.
                 </p>
               </div>
@@ -201,12 +236,12 @@ export default function AuthGate({ onAuthenticated }) {
 
         {/* Right / Main Authentication Card */}
         <section className="lg:col-span-6 w-full max-w-md mx-auto">
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-7 space-y-5">
+          <div className="bg-surface rounded-2xl border border-line shadow-sm p-5 sm:p-7 space-y-5 transition-colors duration-200">
             <div className="space-y-1 text-center lg:text-left">
-              <h2 className="text-lg sm:text-xl font-bold text-slate-900">
+              <h2 className="text-lg sm:text-xl font-bold text-ink">
                 {mode === 'register' ? 'Tạo tài khoản giáo viên' : 'Đăng nhập để tiếp tục'}
               </h2>
-              <p className="text-xs sm:text-sm text-slate-500 text-balance">
+              <p className="text-xs sm:text-sm text-ink-muted leading-relaxed">
                 Hệ thống yêu cầu đăng nhập tài khoản để bảo vệ dữ liệu lớp học.
               </p>
             </div>
@@ -216,7 +251,7 @@ export default function AuthGate({ onAuthenticated }) {
               type="button"
               onClick={handleGoogleSignIn}
               disabled={googleLoading || submitting}
-              className="w-full inline-flex items-center justify-center gap-2.5 px-4 py-2.5 text-sm font-semibold text-slate-800 bg-white border border-slate-300 rounded-xl hover:bg-slate-50 disabled:opacity-50 transition-colors cursor-pointer"
+              className="w-full inline-flex items-center justify-center gap-2.5 px-4 py-2.5 text-sm font-semibold text-ink bg-surface-elevated border border-line rounded-xl hover:bg-hover disabled:opacity-50 transition-colors cursor-pointer"
             >
               {googleLoading ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -246,23 +281,24 @@ export default function AuthGate({ onAuthenticated }) {
             </button>
 
             <div className="relative flex items-center">
-              <div className="flex-grow border-t border-slate-200" />
-              <span className="shrink-0 mx-3 text-xs text-slate-400">hoặc dùng Email</span>
-              <div className="flex-grow border-t border-slate-200" />
+              <div className="flex-grow border-t border-line" />
+              <span className="shrink-0 mx-3 text-xs text-ink-muted">hoặc dùng Email</span>
+              <div className="flex-grow border-t border-line" />
             </div>
 
             {/* Mode Switcher */}
-            <div className="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-xl">
+            <div className="grid grid-cols-2 gap-1 p-1 bg-subtle border border-line-soft rounded-xl">
               <button
                 type="button"
                 onClick={() => {
                   setMode('login');
                   setError('');
+                  setErrorCode('');
                 }}
                 className={`py-2 text-xs sm:text-sm font-semibold rounded-lg transition-colors cursor-pointer ${
                   mode === 'login'
-                    ? 'bg-white text-slate-900 shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-surface-elevated text-ink shadow-sm'
+                    : 'text-ink-secondary hover:text-ink'
                 }`}
               >
                 Đăng nhập
@@ -272,11 +308,12 @@ export default function AuthGate({ onAuthenticated }) {
                 onClick={() => {
                   setMode('register');
                   setError('');
+                  setErrorCode('');
                 }}
                 className={`py-2 text-xs sm:text-sm font-semibold rounded-lg transition-colors cursor-pointer ${
                   mode === 'register'
-                    ? 'bg-white text-slate-900 shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-surface-elevated text-ink shadow-sm'
+                    : 'text-ink-secondary hover:text-ink'
                 }`}
               >
                 Đăng ký mới
@@ -286,18 +323,58 @@ export default function AuthGate({ onAuthenticated }) {
             {error && (
               <div
                 role="alert"
-                className="flex items-start gap-2 p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 leading-relaxed"
+                className="p-3 rounded-xl bg-danger-soft border border-danger-border text-xs text-danger leading-relaxed space-y-2.5"
               >
-                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-                <span>{error}</span>
+                <div className="flex items-start gap-2">
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                  <span>{error}</span>
+                </div>
+
+                {errorCode === 'auth/unauthorized-domain' && FIREBASE_PROJECT_ID && (
+                  <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-danger-border">
+                    {currentHost && (
+                      <button
+                        type="button"
+                        onClick={handleCopyHost}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-surface border border-danger-border text-danger font-semibold hover:bg-hover cursor-pointer"
+                      >
+                        {copiedHost ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                        {copiedHost ? 'Đã chép tên miền' : `Chép: ${currentHost}`}
+                      </button>
+                    )}
+                    <a
+                      href={`https://console.firebase.google.com/project/${FIREBASE_PROJECT_ID}/authentication/settings`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-red-700 text-white font-semibold hover:bg-red-800 dark:hover:bg-red-600"
+                    >
+                      Mở Authorized domains
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  </div>
+                )}
+
+                {errorCode === 'auth/operation-not-allowed' && FIREBASE_PROJECT_ID && (
+                  <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-danger-border">
+                    <a
+                      href={`https://console.firebase.google.com/project/${FIREBASE_PROJECT_ID}/authentication/providers`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-red-700 text-white font-semibold hover:bg-red-800 dark:hover:bg-red-600"
+                    >
+                      Bật Email/Password trên Firebase
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  </div>
+                )}
               </div>
             )}
 
             <form onSubmit={handleSubmit} className="space-y-3.5">
               {mode === 'register' && (
                 <div>
-                  <label htmlFor="gate-fullname" className="block text-xs font-medium text-slate-700 mb-1">
-                    Họ và tên giáo viên <span className="text-red-600">*</span>
+                  <label htmlFor="gate-fullname" className="block text-xs font-medium text-ink-secondary mb-1">
+                    Họ và tên giáo viên <span className="text-danger">*</span>
                   </label>
                   <input
                     id="gate-fullname"
@@ -306,14 +383,14 @@ export default function AuthGate({ onAuthenticated }) {
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="VD: Bùi Anh Khoa"
-                    className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-slate-50/70 focus:bg-white focus:border-blue-500"
+                    className="w-full px-3.5 py-2.5 text-sm border border-line rounded-xl bg-subtle text-ink focus:bg-surface-elevated focus:border-accent"
                   />
                 </div>
               )}
 
               <div>
-                <label htmlFor="gate-email" className="block text-xs font-medium text-slate-700 mb-1">
-                  Email đăng nhập <span className="text-red-600">*</span>
+                <label htmlFor="gate-email" className="block text-xs font-medium text-ink-secondary mb-1">
+                  Email đăng nhập <span className="text-danger">*</span>
                 </label>
                 <input
                   id="gate-email"
@@ -323,13 +400,13 @@ export default function AuthGate({ onAuthenticated }) {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="giaovien@truong.edu.vn"
-                  className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-slate-50/70 focus:bg-white focus:border-blue-500"
+                  className="w-full px-3.5 py-2.5 text-sm border border-line rounded-xl bg-subtle text-ink focus:bg-surface-elevated focus:border-accent"
                 />
               </div>
 
               <div>
-                <label htmlFor="gate-password" className="block text-xs font-medium text-slate-700 mb-1">
-                  Mật khẩu <span className="text-red-600">*</span>
+                <label htmlFor="gate-password" className="block text-xs font-medium text-ink-secondary mb-1">
+                  Mật khẩu <span className="text-danger">*</span>
                 </label>
                 <div className="relative">
                   <input
@@ -341,13 +418,13 @@ export default function AuthGate({ onAuthenticated }) {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder={mode === 'register' ? 'Tối thiểu 6 ký tự' : 'Nhập mật khẩu'}
-                    className="w-full pl-3.5 pr-10 py-2.5 text-sm border border-slate-200 rounded-xl bg-slate-50/70 focus:bg-white focus:border-blue-500"
+                    className="w-full pl-3.5 pr-10 py-2.5 text-sm border border-line rounded-xl bg-subtle text-ink focus:bg-surface-elevated focus:border-accent"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((v) => !v)}
                     aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-subtle hover:text-ink cursor-pointer"
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -359,9 +436,9 @@ export default function AuthGate({ onAuthenticated }) {
                   <div>
                     <label
                       htmlFor="gate-confirm-password"
-                      className="block text-xs font-medium text-slate-700 mb-1"
+                      className="block text-xs font-medium text-ink-secondary mb-1"
                     >
-                      Nhập lại mật khẩu <span className="text-red-600">*</span>
+                      Nhập lại mật khẩu <span className="text-danger">*</span>
                     </label>
                     <input
                       id="gate-confirm-password"
@@ -372,15 +449,15 @@ export default function AuthGate({ onAuthenticated }) {
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
                       placeholder="Nhập lại mật khẩu vừa tạo"
-                      className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-slate-50/70 focus:bg-white focus:border-blue-500"
+                      className="w-full px-3.5 py-2.5 text-sm border border-line rounded-xl bg-subtle text-ink focus:bg-surface-elevated focus:border-accent"
                     />
                   </div>
 
-                  <div className="pt-2 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="pt-2 border-t border-line-soft grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label
                         htmlFor="gate-class"
-                        className="block text-xs font-medium text-slate-700 mb-1"
+                        className="block text-xs font-medium text-ink-secondary mb-1"
                       >
                         Lớp đầu tiên (tùy chọn)
                       </label>
@@ -390,13 +467,13 @@ export default function AuthGate({ onAuthenticated }) {
                         value={className}
                         onChange={(e) => setClassName(e.target.value)}
                         placeholder="VD: 12A30"
-                        className="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl bg-slate-50/70 focus:bg-white focus:border-blue-500"
+                        className="w-full px-3.5 py-2 text-sm border border-line rounded-xl bg-subtle text-ink focus:bg-surface-elevated focus:border-accent"
                       />
                     </div>
                     <div>
                       <label
                         htmlFor="gate-year"
-                        className="block text-xs font-medium text-slate-700 mb-1"
+                        className="block text-xs font-medium text-ink-secondary mb-1"
                       >
                         Năm học
                       </label>
@@ -406,7 +483,7 @@ export default function AuthGate({ onAuthenticated }) {
                         value={schoolYear}
                         onChange={(e) => setSchoolYear(e.target.value)}
                         placeholder="2026 - 2027"
-                        className="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl bg-slate-50/70 focus:bg-white focus:border-blue-500"
+                        className="w-full px-3.5 py-2 text-sm border border-line rounded-xl bg-subtle text-ink focus:bg-surface-elevated focus:border-accent"
                       />
                     </div>
                   </div>
@@ -416,7 +493,7 @@ export default function AuthGate({ onAuthenticated }) {
               <button
                 type="submit"
                 disabled={submitting || googleLoading}
-                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-blue-600 rounded-xl hover:bg-blue-700 disabled:opacity-50 transition-colors cursor-pointer mt-1"
+                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-accent rounded-xl hover:bg-accent-hover disabled:opacity-50 transition-colors cursor-pointer mt-1"
               >
                 {submitting ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
@@ -433,8 +510,8 @@ export default function AuthGate({ onAuthenticated }) {
               </button>
             </form>
 
-            <p className="flex items-start gap-2 text-[11px] text-slate-500 leading-relaxed pt-1 border-t border-slate-100">
-              <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+            <p className="flex items-start gap-2 text-[11px] text-ink-muted leading-relaxed pt-2 border-t border-line-soft">
+              <ShieldCheck className="w-4 h-4 text-good shrink-0 mt-0.5" />
               <span>
                 Không có chế độ dùng thử. Mỗi giáo viên dùng tài khoản riêng để đảm bảo toàn bộ
                 danh sách học sinh và điểm rèn luyện được lưu trữ bảo mật.

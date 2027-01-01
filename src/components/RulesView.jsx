@@ -140,17 +140,17 @@ export default function RulesView({ rules, settings, onChanged, onSuccess, onErr
     <div className="space-y-6">
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+          <h1 className="text-xl sm:text-2xl font-bold text-ink tracking-tight">
             Quy chế điểm & Cài đặt lớp
           </h1>
-          <p className="text-sm text-slate-500 mt-0.5">
+          <p className="text-sm text-ink-muted mt-0.5">
             Tùy chỉnh điểm gốc mặc định và danh mục lỗi vi phạm / điểm cộng áp dụng tự động.
           </p>
         </div>
         <button
           type="button"
           onClick={() => openAddRule('violation')}
-          className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 whitespace-nowrap shrink-0 self-start lg:self-auto cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-accent rounded-lg hover:bg-accent-hover whitespace-nowrap shrink-0 self-start lg:self-auto cursor-pointer"
         >
           <Plus className="w-4 h-4" />
           Thêm lỗi / điểm cộng
@@ -160,14 +160,14 @@ export default function RulesView({ rules, settings, onChanged, onSuccess, onErr
       {/* Class & Base Score Settings */}
       <form
         onSubmit={handleSaveSettings}
-        className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 space-y-4"
+        className="bg-surface rounded-xl border border-line p-4 sm:p-5 space-y-4"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-sm font-semibold text-slate-900">Thông tin lớp & Điểm gốc mặc định</h2>
+          <h2 className="text-sm font-semibold text-ink">Thông tin lớp & Điểm gốc mặc định</h2>
           <button
             type="submit"
             disabled={savingSettings}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 disabled:opacity-50 whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-accent rounded-lg hover:bg-accent-hover disabled:opacity-50 whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Save className="w-3.5 h-3.5" />
             {savingSettings ? 'Đang lưu...' : 'Lưu cài đặt'}
@@ -176,7 +176,7 @@ export default function RulesView({ rules, settings, onChanged, onSuccess, onErr
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <div>
-            <label htmlFor="cfg-class" className="block text-xs font-medium text-slate-600 mb-1">
+            <label htmlFor="cfg-class" className="block text-xs font-medium text-ink-secondary mb-1">
               Tên lớp
             </label>
             <input
@@ -184,11 +184,11 @@ export default function RulesView({ rules, settings, onChanged, onSuccess, onErr
               type="text"
               value={settingsForm.className}
               onChange={(e) => setSettingsForm((p) => ({ ...p, className: e.target.value }))}
-              className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:border-blue-500"
+              className="w-full px-3 py-2 text-sm bg-subtle text-ink border border-line rounded-lg focus:bg-surface-elevated focus:border-accent"
             />
           </div>
           <div>
-            <label htmlFor="cfg-teacher" className="block text-xs font-medium text-slate-600 mb-1">
+            <label htmlFor="cfg-teacher" className="block text-xs font-medium text-ink-secondary mb-1">
               Giáo viên chủ nhiệm
             </label>
             <input
@@ -196,11 +196,11 @@ export default function RulesView({ rules, settings, onChanged, onSuccess, onErr
               type="text"
               value={settingsForm.teacherName}
               onChange={(e) => setSettingsForm((p) => ({ ...p, teacherName: e.target.value }))}
-              className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:border-blue-500"
+              className="w-full px-3 py-2 text-sm bg-subtle text-ink border border-line rounded-lg focus:bg-surface-elevated focus:border-accent"
             />
           </div>
           <div>
-            <label htmlFor="cfg-year" className="block text-xs font-medium text-slate-600 mb-1">
+            <label htmlFor="cfg-year" className="block text-xs font-medium text-ink-secondary mb-1">
               Năm học
             </label>
             <input
@@ -208,11 +208,11 @@ export default function RulesView({ rules, settings, onChanged, onSuccess, onErr
               type="text"
               value={settingsForm.schoolYear}
               onChange={(e) => setSettingsForm((p) => ({ ...p, schoolYear: e.target.value }))}
-              className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:border-blue-500"
+              className="w-full px-3 py-2 text-sm bg-subtle text-ink border border-line rounded-lg focus:bg-surface-elevated focus:border-accent"
             />
           </div>
           <div>
-            <label htmlFor="cfg-base" className="block text-xs font-medium text-slate-600 mb-1">
+            <label htmlFor="cfg-base" className="block text-xs font-medium text-ink-secondary mb-1">
               Điểm gốc / Giới hạn tối đa
             </label>
             <input
@@ -222,11 +222,11 @@ export default function RulesView({ rules, settings, onChanged, onSuccess, onErr
               max={1000}
               value={settingsForm.baseScore}
               onChange={(e) => setSettingsForm((p) => ({ ...p, baseScore: e.target.value }))}
-              className="w-full px-3 py-2 text-sm font-mono border border-slate-200 rounded-lg focus:border-blue-500 tabular-nums"
+              className="w-full px-3 py-2 text-sm font-mono bg-subtle text-ink border border-line rounded-lg focus:bg-surface-elevated focus:border-accent tabular-nums"
             />
           </div>
           <div>
-            <label htmlFor="cfg-warn" className="block text-xs font-medium text-slate-600 mb-1">
+            <label htmlFor="cfg-warn" className="block text-xs font-medium text-ink-secondary mb-1">
               Ngưỡng cần chú ý (&lt; điểm)
             </label>
             <input
@@ -238,11 +238,11 @@ export default function RulesView({ rules, settings, onChanged, onSuccess, onErr
               onChange={(e) =>
                 setSettingsForm((p) => ({ ...p, warningThreshold: e.target.value }))
               }
-              className="w-full px-3 py-2 text-sm font-mono border border-slate-200 rounded-lg focus:border-blue-500 tabular-nums"
+              className="w-full px-3 py-2 text-sm font-mono bg-subtle text-ink border border-line rounded-lg focus:bg-surface-elevated focus:border-accent tabular-nums"
             />
           </div>
           <div>
-            <label htmlFor="cfg-danger" className="block text-xs font-medium text-slate-600 mb-1">
+            <label htmlFor="cfg-danger" className="block text-xs font-medium text-ink-secondary mb-1">
               Ngưỡng báo động (&lt; điểm)
             </label>
             <input
@@ -254,7 +254,7 @@ export default function RulesView({ rules, settings, onChanged, onSuccess, onErr
               onChange={(e) =>
                 setSettingsForm((p) => ({ ...p, dangerThreshold: e.target.value }))
               }
-              className="w-full px-3 py-2 text-sm font-mono border border-slate-200 rounded-lg focus:border-blue-500 tabular-nums"
+              className="w-full px-3 py-2 text-sm font-mono bg-subtle text-ink border border-line rounded-lg focus:bg-surface-elevated focus:border-accent tabular-nums"
             />
           </div>
         </div>
@@ -263,38 +263,38 @@ export default function RulesView({ rules, settings, onChanged, onSuccess, onErr
       {/* Rules Lists */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         {/* Violations */}
-        <section className="bg-white rounded-xl border border-slate-200 overflow-hidden">
-          <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-200">
-            <h2 className="text-sm font-semibold text-slate-900">
+        <section className="bg-surface rounded-xl border border-line overflow-hidden">
+          <div className="flex items-center justify-between px-5 py-3.5 border-b border-line">
+            <h2 className="text-sm font-semibold text-ink">
               Lỗi vi phạm (trừ điểm) · {violations.length}
             </h2>
             <button
               type="button"
               onClick={() => openAddRule('violation')}
-              className="text-xs font-medium text-red-700 hover:underline cursor-pointer"
+              className="text-xs font-medium text-danger hover:underline cursor-pointer"
             >
               + Thêm lỗi
             </button>
           </div>
-          <div className="divide-y divide-slate-100">
+          <div className="divide-y divide-line-soft">
             {violations.map((rule) => (
               <div
                 key={rule.id}
-                className="flex items-center justify-between gap-3 px-5 py-3 hover:bg-slate-50/70 transition-colors"
+                className="flex items-center justify-between gap-3 px-5 py-3 hover:bg-hover/60 transition-colors"
               >
                 <div className="min-w-0">
-                  <p className="text-sm font-medium text-slate-900">{rule.name}</p>
-                  <p className="text-xs text-slate-500">{rule.category}</p>
+                  <p className="text-sm font-medium text-ink">{rule.name}</p>
+                  <p className="text-xs text-ink-muted">{rule.category}</p>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
-                  <span className="text-sm font-bold font-mono text-red-600 tabular-nums">
+                  <span className="text-sm font-bold font-mono text-danger tabular-nums">
                     {formatSignedPoints(rule.points)}
                   </span>
                   <button
                     type="button"
                     onClick={() => openEditRule(rule)}
                     aria-label={`Sửa ${rule.name}`}
-                    className="p-1.5 rounded-md text-slate-500 hover:text-blue-700 hover:bg-blue-50 cursor-pointer"
+                    className="p-1.5 rounded-md text-ink-muted hover:text-accent-ink hover:bg-accent-soft cursor-pointer"
                   >
                     <Pencil className="w-3.5 h-3.5" />
                   </button>
@@ -302,7 +302,7 @@ export default function RulesView({ rules, settings, onChanged, onSuccess, onErr
                     type="button"
                     onClick={() => setDeleteTarget(rule)}
                     aria-label={`Xóa ${rule.name}`}
-                    className="p-1.5 rounded-md text-slate-500 hover:text-red-700 hover:bg-red-50 cursor-pointer"
+                    className="p-1.5 rounded-md text-ink-muted hover:text-danger hover:bg-danger-soft cursor-pointer"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -313,38 +313,38 @@ export default function RulesView({ rules, settings, onChanged, onSuccess, onErr
         </section>
 
         {/* Bonuses */}
-        <section className="bg-white rounded-xl border border-slate-200 overflow-hidden">
-          <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-200">
-            <h2 className="text-sm font-semibold text-slate-900">
+        <section className="bg-surface rounded-xl border border-line overflow-hidden">
+          <div className="flex items-center justify-between px-5 py-3.5 border-b border-line">
+            <h2 className="text-sm font-semibold text-ink">
               Khen thưởng (cộng điểm) · {bonuses.length}
             </h2>
             <button
               type="button"
               onClick={() => openAddRule('bonus')}
-              className="text-xs font-medium text-emerald-700 hover:underline cursor-pointer"
+              className="text-xs font-medium text-good hover:underline cursor-pointer"
             >
               + Thêm điểm cộng
             </button>
           </div>
-          <div className="divide-y divide-slate-100">
+          <div className="divide-y divide-line-soft">
             {bonuses.map((rule) => (
               <div
                 key={rule.id}
-                className="flex items-center justify-between gap-3 px-5 py-3 hover:bg-slate-50/70 transition-colors"
+                className="flex items-center justify-between gap-3 px-5 py-3 hover:bg-hover/60 transition-colors"
               >
                 <div className="min-w-0">
-                  <p className="text-sm font-medium text-slate-900">{rule.name}</p>
-                  <p className="text-xs text-slate-500">{rule.category}</p>
+                  <p className="text-sm font-medium text-ink">{rule.name}</p>
+                  <p className="text-xs text-ink-muted">{rule.category}</p>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
-                  <span className="text-sm font-bold font-mono text-emerald-700 tabular-nums">
+                  <span className="text-sm font-bold font-mono text-good tabular-nums">
                     {formatSignedPoints(rule.points)}
                   </span>
                   <button
                     type="button"
                     onClick={() => openEditRule(rule)}
                     aria-label={`Sửa ${rule.name}`}
-                    className="p-1.5 rounded-md text-slate-500 hover:text-blue-700 hover:bg-blue-50 cursor-pointer"
+                    className="p-1.5 rounded-md text-ink-muted hover:text-accent-ink hover:bg-accent-soft cursor-pointer"
                   >
                     <Pencil className="w-3.5 h-3.5" />
                   </button>
@@ -352,7 +352,7 @@ export default function RulesView({ rules, settings, onChanged, onSuccess, onErr
                     type="button"
                     onClick={() => setDeleteTarget(rule)}
                     aria-label={`Xóa ${rule.name}`}
-                    className="p-1.5 rounded-md text-slate-500 hover:text-red-700 hover:bg-red-50 cursor-pointer"
+                    className="p-1.5 rounded-md text-ink-muted hover:text-danger hover:bg-danger-soft cursor-pointer"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -374,7 +374,7 @@ export default function RulesView({ rules, settings, onChanged, onSuccess, onErr
             <button
               type="button"
               onClick={() => setModalOpen(false)}
-              className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 cursor-pointer"
+              className="px-4 py-2 text-sm font-medium text-ink-secondary bg-surface border border-line rounded-lg hover:bg-hover cursor-pointer"
             >
               Hủy
             </button>
@@ -382,7 +382,7 @@ export default function RulesView({ rules, settings, onChanged, onSuccess, onErr
               type="submit"
               form="rule-form"
               disabled={savingRule}
-              className="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 disabled:opacity-50 cursor-pointer"
+              className="px-4 py-2 text-sm font-medium text-white bg-accent rounded-lg hover:bg-accent-hover disabled:opacity-50 cursor-pointer"
             >
               {savingRule ? 'Đang lưu...' : 'Lưu quy chế'}
             </button>
@@ -390,7 +390,7 @@ export default function RulesView({ rules, settings, onChanged, onSuccess, onErr
         }
       >
         <form id="rule-form" onSubmit={handleSaveRule} className="space-y-4">
-          <div className="flex items-center gap-2 p-1 bg-slate-100 rounded-lg">
+          <div className="flex items-center gap-2 p-1 bg-subtle border border-line-soft rounded-lg">
             <button
               type="button"
               onClick={() =>
@@ -402,8 +402,8 @@ export default function RulesView({ rules, settings, onChanged, onSuccess, onErr
               }
               className={`flex-1 py-1.5 text-xs font-semibold rounded-md cursor-pointer ${
                 ruleForm.type === 'violation'
-                  ? 'bg-white text-red-700 shadow-sm'
-                  : 'text-slate-600'
+                  ? 'bg-surface-elevated text-danger shadow-sm'
+                  : 'text-ink-secondary'
               }`}
             >
               Lỗi vi phạm (Trừ điểm)
@@ -415,8 +415,8 @@ export default function RulesView({ rules, settings, onChanged, onSuccess, onErr
               }
               className={`flex-1 py-1.5 text-xs font-semibold rounded-md cursor-pointer ${
                 ruleForm.type === 'bonus'
-                  ? 'bg-white text-emerald-700 shadow-sm'
-                  : 'text-slate-600'
+                  ? 'bg-surface-elevated text-good shadow-sm'
+                  : 'text-ink-secondary'
               }`}
             >
               Khen thưởng (Cộng điểm)
@@ -426,7 +426,7 @@ export default function RulesView({ rules, settings, onChanged, onSuccess, onErr
           {/* Quick familiar presets when adding a new rule */}
           {!editingRule && (
             <div className="space-y-1.5">
-              <p className="text-xs font-medium text-slate-500">Chọn nhanh mẫu quen thuộc:</p>
+              <p className="text-xs font-medium text-ink-muted">Chọn nhanh mẫu quen thuộc:</p>
               <div className="flex flex-wrap gap-1.5">
                 {(ruleForm.type === 'violation'
                   ? [
@@ -455,7 +455,7 @@ export default function RulesView({ rules, settings, onChanged, onSuccess, onErr
                         category: preset.category,
                       }))
                     }
-                    className="px-2.5 py-1 text-xs rounded-md border border-slate-200 bg-slate-50 hover:bg-blue-50 hover:border-blue-300 hover:text-blue-700 transition-colors cursor-pointer"
+                    className="px-2.5 py-1 text-xs rounded-md border border-line bg-subtle text-ink-secondary hover:bg-accent-soft hover:border-accent-border hover:text-accent-ink transition-colors cursor-pointer"
                   >
                     {preset.name} ({ruleForm.type === 'bonus' ? '+' : '-'}
                     {preset.pointsAbs}đ)
@@ -466,8 +466,8 @@ export default function RulesView({ rules, settings, onChanged, onSuccess, onErr
           )}
 
           <div>
-            <label htmlFor="rl-name" className="block text-xs font-medium text-slate-700 mb-1">
-              Tên lỗi / thành tích <span className="text-red-600">*</span>
+            <label htmlFor="rl-name" className="block text-xs font-medium text-ink-secondary mb-1">
+              Tên lỗi / thành tích <span className="text-danger">*</span>
             </label>
             <input
               id="rl-name"
@@ -476,13 +476,13 @@ export default function RulesView({ rules, settings, onChanged, onSuccess, onErr
               value={ruleForm.name}
               onChange={(e) => setRuleForm((p) => ({ ...p, name: e.target.value }))}
               placeholder="VD: Không mang sách giáo khoa"
-              className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:border-blue-500"
+              className="w-full px-3 py-2 text-sm bg-subtle text-ink border border-line rounded-lg focus:bg-surface-elevated focus:border-accent"
             />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
-              <label htmlFor="rl-points" className="block text-xs font-medium text-slate-700 mb-1">
+              <label htmlFor="rl-points" className="block text-xs font-medium text-ink-secondary mb-1">
                 Số điểm {ruleForm.type === 'bonus' ? 'cộng' : 'trừ'}
               </label>
               <input
@@ -494,18 +494,18 @@ export default function RulesView({ rules, settings, onChanged, onSuccess, onErr
                 required
                 value={ruleForm.pointsAbs}
                 onChange={(e) => setRuleForm((p) => ({ ...p, pointsAbs: e.target.value }))}
-                className="w-full px-3 py-2 text-sm font-mono border border-slate-200 rounded-lg focus:border-blue-500 tabular-nums"
+                className="w-full px-3 py-2 text-sm font-mono bg-subtle text-ink border border-line rounded-lg focus:bg-surface-elevated focus:border-accent tabular-nums"
               />
             </div>
             <div>
-              <label htmlFor="rl-cat" className="block text-xs font-medium text-slate-700 mb-1">
+              <label htmlFor="rl-cat" className="block text-xs font-medium text-ink-secondary mb-1">
                 Nhóm
               </label>
               <select
                 id="rl-cat"
                 value={ruleForm.category}
                 onChange={(e) => setRuleForm((p) => ({ ...p, category: e.target.value }))}
-                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:border-blue-500"
+                className="w-full px-3 py-2 text-sm bg-subtle text-ink border border-line rounded-lg focus:bg-surface-elevated focus:border-accent"
               >
                 {CATEGORY_OPTIONS.map((cat) => (
                   <option key={cat} value={cat}>
@@ -529,7 +529,7 @@ export default function RulesView({ rules, settings, onChanged, onSuccess, onErr
             <button
               type="button"
               onClick={() => setDeleteTarget(null)}
-              className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 cursor-pointer"
+              className="px-4 py-2 text-sm font-medium text-ink-secondary bg-surface border border-line rounded-lg hover:bg-hover cursor-pointer"
             >
               Hủy
             </button>
@@ -537,15 +537,15 @@ export default function RulesView({ rules, settings, onChanged, onSuccess, onErr
               type="button"
               disabled={savingRule}
               onClick={handleDeleteRule}
-              className="px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-lg hover:bg-red-700 disabled:opacity-50 cursor-pointer"
+              className="px-4 py-2 text-sm font-medium text-white bg-red-700 rounded-lg hover:bg-red-800 dark:hover:bg-red-600 disabled:opacity-50 cursor-pointer"
             >
               Xóa
             </button>
           </>
         }
       >
-        <p className="text-sm text-slate-600 leading-relaxed">
-          Bạn có chắc muốn xóa mục <span className="font-semibold text-slate-900">{deleteTarget?.name}</span>?
+        <p className="text-sm text-ink-secondary leading-relaxed">
+          Bạn có chắc muốn xóa mục <span className="font-semibold text-ink">{deleteTarget?.name}</span>?
           Các bản ghi lịch sử đã tạo trước đó vẫn sẽ được giữ lại.
         </p>
       </Modal>

@@ -266,10 +266,10 @@ export default function StudentsView({
       {/* Header */}
       <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+          <h1 className="text-xl sm:text-2xl font-bold text-ink tracking-tight">
             Danh sách học sinh
           </h1>
-          <p className="text-sm text-slate-500 mt-0.5 tabular-nums">
+          <p className="text-sm text-ink-muted mt-0.5 tabular-nums">
             Tổng {students.length} học sinh · Điểm tối đa {settings?.baseScore ?? 100}đ ({periodLabel}) · Bấm vào tên để xem hồ sơ
           </p>
         </div>
@@ -278,15 +278,15 @@ export default function StudentsView({
           <button
             type="button"
             onClick={handleDownloadTemplate}
-            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium text-ink-secondary bg-surface border border-line rounded-lg hover:bg-hover hover:text-ink whitespace-nowrap shrink-0 cursor-pointer"
           >
-            <Download className="w-3.5 h-3.5 text-slate-500" />
+            <Download className="w-3.5 h-3.5 text-ink-muted" />
             File mẫu
           </button>
           <button
             type="button"
             onClick={onOpenSmartImport}
-            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100 whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-accent-ink bg-accent-soft border border-accent-border rounded-lg hover:brightness-95 dark:hover:brightness-110 whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Upload className="w-3.5 h-3.5" />
             Nhập thông minh
@@ -294,15 +294,15 @@ export default function StudentsView({
           <button
             type="button"
             onClick={() => setPasteOpen(true)}
-            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium text-ink-secondary bg-surface border border-line rounded-lg hover:bg-hover hover:text-ink whitespace-nowrap shrink-0 cursor-pointer"
           >
-            <ClipboardPaste className="w-3.5 h-3.5 text-emerald-600" />
+            <ClipboardPaste className="w-3.5 h-3.5 text-good" />
             Dán nhanh
           </button>
           <button
             type="button"
             onClick={openAddModal}
-            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-accent rounded-lg hover:bg-accent-hover whitespace-nowrap shrink-0 cursor-pointer"
           >
             <UserPlus className="w-3.5 h-3.5" />
             Thêm học sinh
@@ -311,10 +311,10 @@ export default function StudentsView({
       </div>
 
       {/* Filters + quick team selection */}
-      <div className="bg-white rounded-xl border border-slate-200 p-4 space-y-3">
+      <div className="bg-surface rounded-xl border border-line p-4 space-y-3">
         <div className="flex flex-col lg:flex-row gap-2.5 sm:gap-3">
           <div className="relative flex-1">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-ink-subtle absolute left-3 top-1/2 -translate-y-1/2" />
             <label htmlFor="student-search-input" className="sr-only">
               Tìm kiếm học sinh tiếng Việt không dấu
             </label>
@@ -324,7 +324,7 @@ export default function StudentsView({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Tìm theo tên (hỗ trợ không dấu), mã HS, tên đăng nhập..."
-              className="w-full pl-9 pr-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:border-blue-500"
+              className="w-full pl-9 pr-3 py-2 text-sm bg-subtle border border-line rounded-lg text-ink focus:bg-surface-elevated focus:border-accent"
             />
           </div>
           <div className="flex flex-wrap gap-2">
@@ -332,7 +332,7 @@ export default function StudentsView({
               aria-label="Lọc theo Tổ"
               value={teamFilter}
               onChange={(e) => setTeamFilter(e.target.value)}
-              className="px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:border-blue-500"
+              className="px-3 py-2 text-sm bg-subtle border border-line rounded-lg text-ink focus:bg-surface-elevated focus:border-accent"
             >
               <option value="all">Tất cả các Tổ</option>
               {TEAM_OPTIONS.map((t) => (
@@ -345,7 +345,7 @@ export default function StudentsView({
               aria-label="Lọc theo trạng thái điểm"
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:border-blue-500"
+              className="px-3 py-2 text-sm bg-subtle border border-line rounded-lg text-ink focus:bg-surface-elevated focus:border-accent"
             >
               <option value="all">Mọi trạng thái</option>
               <option value="good">Tốt</option>
@@ -358,7 +358,7 @@ export default function StudentsView({
         {/* Quick select by team */}
         {students.length > 0 && (
           <div className="flex flex-wrap items-center gap-1.5 text-xs">
-            <span className="text-slate-500 mr-1">Chọn nhanh:</span>
+            <span className="text-ink-muted mr-1">Chọn nhanh:</span>
             {TEAM_OPTIONS.map((t) => {
               const members = students.filter((s) => s.team === t);
               const allSel =
@@ -371,8 +371,8 @@ export default function StudentsView({
                   onClick={() => selectByTeam(t)}
                   className={`px-2.5 py-1 rounded-md border transition-colors cursor-pointer disabled:opacity-40 ${
                     allSel
-                      ? 'bg-blue-600 text-white border-blue-600 font-medium'
-                      : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                      ? 'bg-accent text-white border-accent font-medium'
+                      : 'bg-subtle text-ink-secondary border-line hover:bg-hover hover:text-ink'
                   }`}
                 >
                   {t} ({members.length})
@@ -383,7 +383,7 @@ export default function StudentsView({
               <button
                 type="button"
                 onClick={() => setSelectedIds([])}
-                className="px-2 py-1 text-red-600 hover:underline font-medium cursor-pointer"
+                className="px-2 py-1 text-danger hover:underline font-medium cursor-pointer"
               >
                 Bỏ chọn ({selectedIds.length})
               </button>
@@ -394,26 +394,26 @@ export default function StudentsView({
 
       {/* Bulk Action Bar */}
       {selectedIds.length > 0 && (
-        <div className="bg-blue-50 border border-blue-200 rounded-xl px-4 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <p className="text-sm font-semibold text-blue-900 tabular-nums">
+        <div className="bg-accent-soft border border-accent-border rounded-xl px-4 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <p className="text-sm font-semibold text-accent-ink tabular-nums">
             Đang chọn {selectedIds.length} học sinh
           </p>
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => onBatchQuickLog?.(selectedIds)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-accent rounded-lg hover:bg-accent-hover cursor-pointer"
             >
               <Zap className="w-3.5 h-3.5" />
               Ghi nhận nhanh ({selectedIds.length} HS)
             </button>
 
-            <div className="inline-flex items-center gap-1 bg-white border border-slate-200 rounded-lg p-1">
+            <div className="inline-flex items-center gap-1 bg-surface border border-line rounded-lg p-1">
               <select
                 aria-label="Chọn tổ đích"
                 value={bulkTeamTarget}
                 onChange={(e) => setBulkTeamTarget(e.target.value)}
-                className="px-2 py-1 text-xs bg-transparent text-slate-800 focus:outline-none"
+                className="px-2 py-1 text-xs bg-transparent text-ink focus:outline-none"
               >
                 {TEAM_OPTIONS.map((t) => (
                   <option key={t} value={t}>
@@ -425,7 +425,7 @@ export default function StudentsView({
                 type="button"
                 disabled={saving}
                 onClick={handleBulkTeamChange}
-                className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-700 bg-slate-100 rounded-md hover:bg-slate-200 cursor-pointer"
+                className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-ink-secondary bg-subtle rounded-md hover:bg-hover cursor-pointer"
               >
                 <ArrowRightLeft className="w-3 h-3" />
                 Chuyển tổ
@@ -435,7 +435,7 @@ export default function StudentsView({
             <button
               type="button"
               onClick={() => setBulkDeleteOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-red-700 bg-white border border-red-200 rounded-lg hover:bg-red-50 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-danger bg-surface border border-danger-border rounded-lg hover:bg-danger-soft cursor-pointer"
             >
               <Trash2 className="w-3.5 h-3.5" />
               Xóa hàng loạt ({selectedIds.length})
@@ -445,18 +445,18 @@ export default function StudentsView({
       )}
 
       {/* Table */}
-      <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+      <div className="bg-surface rounded-xl border border-line overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-left text-xs font-medium text-slate-500 bg-slate-50/80 border-b border-slate-200">
+              <tr className="text-left text-xs font-medium text-ink-muted bg-subtle border-b border-line">
                 <th className="py-3 pl-4 pr-2 w-10">
                   <input
                     type="checkbox"
                     aria-label="Chọn tất cả học sinh đang hiển thị"
                     checked={allFilteredSelected}
                     onChange={toggleSelectAllFiltered}
-                    className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                    className="w-4 h-4 rounded border-line accent-accent cursor-pointer"
                   />
                 </th>
                 <th className="py-3 px-2 w-10 hidden sm:table-cell">STT</th>
@@ -470,10 +470,10 @@ export default function StudentsView({
                 <th className="py-3 pl-2 pr-4 text-right whitespace-nowrap">Thao tác</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-line-soft">
               {filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={10} className="py-12 px-4 text-center text-sm text-slate-500">
+                  <td colSpan={10} className="py-12 px-4 text-center text-sm text-ink-muted">
                     {students.length === 0
                       ? 'Danh sách lớp đang trống. Thầy/cô hãy bấm "Nhập file thông minh", dán nhanh hoặc thêm từng học sinh.'
                       : 'Không có học sinh nào khớp bộ lọc hiện tại.'}
@@ -484,15 +484,15 @@ export default function StudentsView({
                   const checked = selectedIds.includes(st.id);
                   const statusColor =
                     st.statusCode === 'good'
-                      ? 'text-emerald-700'
+                      ? 'text-good'
                       : st.statusCode === 'warning'
-                      ? 'text-amber-700'
-                      : 'text-red-700';
+                      ? 'text-warn'
+                      : 'text-danger';
                   return (
                     <tr
                       key={st.id}
                       className={`transition-colors ${
-                        checked ? 'bg-blue-50/50' : 'hover:bg-slate-50/80'
+                        checked ? 'bg-accent-soft' : 'hover:bg-hover/60'
                       }`}
                     >
                       <td className="py-2.5 pl-4 pr-2">
@@ -501,30 +501,30 @@ export default function StudentsView({
                           aria-label={`Chọn học sinh ${st.fullName}`}
                           checked={checked}
                           onChange={() => toggleSelectOne(st.id)}
-                          className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                          className="w-4 h-4 rounded border-line accent-accent cursor-pointer"
                         />
                       </td>
-                      <td className="py-2.5 px-2 text-slate-400 font-mono text-xs tabular-nums hidden sm:table-cell">
+                      <td className="py-2.5 px-2 text-ink-subtle font-mono text-xs tabular-nums hidden sm:table-cell">
                         {idx + 1}
                       </td>
-                      <td className="py-2.5 px-2 text-slate-600 font-mono text-xs tabular-nums whitespace-nowrap hidden md:table-cell">
+                      <td className="py-2.5 px-2 text-ink-muted font-mono text-xs tabular-nums whitespace-nowrap hidden md:table-cell">
                         {st.studentCode}
                       </td>
                       <td className="py-2.5 px-2 min-w-[170px]">
                         <button
                           type="button"
                           onClick={() => onViewProfile?.(st)}
-                          className="text-left font-medium text-slate-900 hover:text-blue-700 hover:underline whitespace-nowrap cursor-pointer"
+                          className="text-left font-medium text-ink hover:text-accent-ink hover:underline whitespace-nowrap cursor-pointer"
                         >
                           {st.fullName}
                         </button>
                         {(st.username || st.gender || st.note || st.hasPassword) && (
-                          <p className="text-xs text-slate-500 flex flex-wrap items-center gap-x-2">
+                          <p className="text-xs text-ink-muted flex flex-wrap items-center gap-x-2">
                             {st.username && <span className="font-mono">{st.username}</span>}
                             {st.hasPassword && (
                               <span
                                 title="Mật khẩu đã mã hóa"
-                                className="inline-flex items-center gap-0.5 text-emerald-700"
+                                className="inline-flex items-center gap-0.5 text-good"
                               >
                                 <Lock className="w-3 h-3" />
                               </span>
@@ -534,22 +534,22 @@ export default function StudentsView({
                           </p>
                         )}
                       </td>
-                      <td className="py-2.5 px-2 text-slate-700 whitespace-nowrap">{st.team}</td>
+                      <td className="py-2.5 px-2 text-ink-secondary whitespace-nowrap">{st.team}</td>
                       <td
                         className={`py-2.5 px-2 text-right font-mono tabular-nums ${
-                          st.penaltyPoints > 0 ? 'text-red-600 font-semibold' : 'text-slate-300'
+                          st.penaltyPoints > 0 ? 'text-danger font-semibold' : 'text-ink-subtle'
                         }`}
                       >
                         {st.penaltyPoints > 0 ? `-${st.penaltyPoints}` : '0'}
                       </td>
                       <td
                         className={`py-2.5 px-2 text-right font-mono tabular-nums ${
-                          st.bonusPoints > 0 ? 'text-emerald-700 font-semibold' : 'text-slate-300'
+                          st.bonusPoints > 0 ? 'text-good font-semibold' : 'text-ink-subtle'
                         }`}
                       >
                         {st.bonusPoints > 0 ? `+${st.bonusPoints}` : '0'}
                       </td>
-                      <td className="py-2.5 px-2 text-right font-bold text-slate-900 font-mono tabular-nums">
+                      <td className="py-2.5 px-2 text-right font-bold text-ink font-mono tabular-nums">
                         {st.totalScore}đ
                       </td>
                       <td className={`py-2.5 px-2 text-xs font-semibold whitespace-nowrap ${statusColor}`}>
@@ -561,7 +561,7 @@ export default function StudentsView({
                             type="button"
                             onClick={() => openEditModal(st)}
                             aria-label={`Sửa ${st.fullName}`}
-                            className="p-1.5 rounded-md text-slate-500 hover:text-blue-700 hover:bg-blue-50 transition-colors cursor-pointer"
+                            className="p-1.5 rounded-md text-ink-muted hover:text-accent-ink hover:bg-accent-soft transition-colors cursor-pointer"
                           >
                             <Pencil className="w-4 h-4" />
                           </button>
@@ -569,7 +569,7 @@ export default function StudentsView({
                             type="button"
                             onClick={() => setDeleteTarget(st)}
                             aria-label={`Xóa ${st.fullName}`}
-                            className="p-1.5 rounded-md text-slate-500 hover:text-red-700 hover:bg-red-50 transition-colors cursor-pointer"
+                            className="p-1.5 rounded-md text-ink-muted hover:text-danger hover:bg-danger-soft transition-colors cursor-pointer"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -595,7 +595,7 @@ export default function StudentsView({
             <button
               type="button"
               onClick={() => setFormOpen(false)}
-              className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 cursor-pointer"
+              className="px-4 py-2 text-sm font-medium text-ink-secondary bg-surface border border-line rounded-lg hover:bg-hover cursor-pointer"
             >
               Hủy
             </button>
@@ -603,7 +603,7 @@ export default function StudentsView({
               type="submit"
               form="student-form"
               disabled={saving}
-              className="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 disabled:opacity-50 cursor-pointer"
+              className="px-4 py-2 text-sm font-medium text-white bg-accent rounded-lg hover:bg-accent-hover disabled:opacity-50 cursor-pointer"
             >
               {saving ? 'Đang lưu...' : editingStudent ? 'Lưu thay đổi' : 'Thêm học sinh'}
             </button>
@@ -613,7 +613,7 @@ export default function StudentsView({
         <form id="student-form" onSubmit={handleSaveStudent} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
-              <label htmlFor="st-code" className="block text-xs font-medium text-slate-700 mb-1">
+              <label htmlFor="st-code" className="block text-xs font-medium text-ink-secondary mb-1">
                 Mã học sinh (tự sinh nếu trống)
               </label>
               <input
@@ -622,18 +622,18 @@ export default function StudentsView({
                 value={formData.studentCode}
                 onChange={(e) => setFormData((p) => ({ ...p, studentCode: e.target.value }))}
                 placeholder="VD: HS016"
-                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:border-blue-500"
+                className="w-full px-3 py-2 text-sm bg-subtle text-ink border border-line rounded-lg focus:bg-surface-elevated focus:border-accent"
               />
             </div>
             <div>
-              <label htmlFor="st-team" className="block text-xs font-medium text-slate-700 mb-1">
+              <label htmlFor="st-team" className="block text-xs font-medium text-ink-secondary mb-1">
                 Tổ
               </label>
               <select
                 id="st-team"
                 value={formData.team}
                 onChange={(e) => setFormData((p) => ({ ...p, team: e.target.value }))}
-                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:border-blue-500"
+                className="w-full px-3 py-2 text-sm bg-subtle text-ink border border-line rounded-lg focus:bg-surface-elevated focus:border-accent"
               >
                 {TEAM_OPTIONS.map((t) => (
                   <option key={t} value={t}>
@@ -646,8 +646,8 @@ export default function StudentsView({
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
             <div className="sm:col-span-2">
-              <label htmlFor="st-name" className="block text-xs font-medium text-slate-700 mb-1">
-                Họ và tên <span className="text-red-600">*</span>
+              <label htmlFor="st-name" className="block text-xs font-medium text-ink-secondary mb-1">
+                Họ và tên <span className="text-danger">*</span>
               </label>
               <input
                 id="st-name"
@@ -656,18 +656,18 @@ export default function StudentsView({
                 value={formData.fullName}
                 onChange={(e) => setFormData((p) => ({ ...p, fullName: e.target.value }))}
                 placeholder="Nguyễn Văn A"
-                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:border-blue-500"
+                className="w-full px-3 py-2 text-sm bg-subtle text-ink border border-line rounded-lg focus:bg-surface-elevated focus:border-accent"
               />
             </div>
             <div>
-              <label htmlFor="st-gender" className="block text-xs font-medium text-slate-700 mb-1">
+              <label htmlFor="st-gender" className="block text-xs font-medium text-ink-secondary mb-1">
                 Giới tính
               </label>
               <select
                 id="st-gender"
                 value={formData.gender}
                 onChange={(e) => setFormData((p) => ({ ...p, gender: e.target.value }))}
-                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:border-blue-500"
+                className="w-full px-3 py-2 text-sm bg-subtle text-ink border border-line rounded-lg focus:bg-surface-elevated focus:border-accent"
               >
                 <option value="">-- Chọn --</option>
                 <option value="Nam">Nam</option>
@@ -678,7 +678,7 @@ export default function StudentsView({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
-              <label htmlFor="st-username" className="block text-xs font-medium text-slate-700 mb-1">
+              <label htmlFor="st-username" className="block text-xs font-medium text-ink-secondary mb-1">
                 Tên đăng nhập (nếu có)
               </label>
               <input
@@ -687,11 +687,11 @@ export default function StudentsView({
                 value={formData.username}
                 onChange={(e) => setFormData((p) => ({ ...p, username: e.target.value }))}
                 placeholder="VD: buiquocanh1230"
-                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg font-mono focus:border-blue-500"
+                className="w-full px-3 py-2 text-sm bg-subtle text-ink border border-line rounded-lg font-mono focus:bg-surface-elevated focus:border-accent"
               />
             </div>
             <div>
-              <label htmlFor="st-note" className="block text-xs font-medium text-slate-700 mb-1">
+              <label htmlFor="st-note" className="block text-xs font-medium text-ink-secondary mb-1">
                 Ghi chú
               </label>
               <input
@@ -700,7 +700,7 @@ export default function StudentsView({
                 value={formData.note}
                 onChange={(e) => setFormData((p) => ({ ...p, note: e.target.value }))}
                 placeholder="VD: Tổ trưởng, Lớp phó..."
-                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:border-blue-500"
+                className="w-full px-3 py-2 text-sm bg-subtle text-ink border border-line rounded-lg focus:bg-surface-elevated focus:border-accent"
               />
             </div>
           </div>
@@ -718,7 +718,7 @@ export default function StudentsView({
             <button
               type="button"
               onClick={() => setDeleteTarget(null)}
-              className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 cursor-pointer"
+              className="px-4 py-2 text-sm font-medium text-ink-secondary bg-surface border border-line rounded-lg hover:bg-hover cursor-pointer"
             >
               Hủy
             </button>
@@ -726,15 +726,15 @@ export default function StudentsView({
               type="button"
               disabled={saving}
               onClick={handleDeleteStudent}
-              className="px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-lg hover:bg-red-700 disabled:opacity-50 cursor-pointer"
+              className="px-4 py-2 text-sm font-medium text-white bg-red-700 rounded-lg hover:bg-red-800 dark:hover:bg-red-600 disabled:opacity-50 cursor-pointer"
             >
               Xóa
             </button>
           </>
         }
       >
-        <p className="text-sm text-slate-600 leading-relaxed">
-          Xóa học sinh <span className="font-semibold text-slate-900">{deleteTarget?.fullName}</span>{' '}
+        <p className="text-sm text-ink-secondary leading-relaxed">
+          Xóa học sinh <span className="font-semibold text-ink">{deleteTarget?.fullName}</span>{' '}
           sẽ đồng thời xóa các bản ghi vi phạm/điểm cộng liên quan. Thầy/cô có chắc chắn không?
         </p>
       </Modal>
@@ -750,7 +750,7 @@ export default function StudentsView({
             <button
               type="button"
               onClick={() => setBulkDeleteOpen(false)}
-              className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 cursor-pointer"
+              className="px-4 py-2 text-sm font-medium text-ink-secondary bg-surface border border-line rounded-lg hover:bg-hover cursor-pointer"
             >
               Hủy
             </button>
@@ -758,15 +758,15 @@ export default function StudentsView({
               type="button"
               disabled={saving}
               onClick={handleBulkDelete}
-              className="px-4 py-2 text-sm font-semibold text-white bg-red-600 rounded-lg hover:bg-red-700 disabled:opacity-50 cursor-pointer"
+              className="px-4 py-2 text-sm font-semibold text-white bg-red-700 rounded-lg hover:bg-red-800 dark:hover:bg-red-600 disabled:opacity-50 cursor-pointer"
             >
               {saving ? 'Đang xóa...' : `Xóa ${selectedIds.length} học sinh`}
             </button>
           </>
         }
       >
-        <p className="text-sm text-slate-600 leading-relaxed">
-          Thầy/cô sắp xóa <span className="font-semibold text-red-700">{selectedIds.length}</span> học sinh đã chọn
+        <p className="text-sm text-ink-secondary leading-relaxed">
+          Thầy/cô sắp xóa <span className="font-semibold text-danger">{selectedIds.length}</span> học sinh đã chọn
           cùng toàn bộ lịch sử vi phạm / khen thưởng của các em này. Thao tác này không thể hoàn tác.
         </p>
       </Modal>
@@ -783,7 +783,7 @@ export default function StudentsView({
             <button
               type="button"
               onClick={() => setPasteOpen(false)}
-              className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 cursor-pointer"
+              className="px-4 py-2 text-sm font-medium text-ink-secondary bg-surface border border-line rounded-lg hover:bg-hover cursor-pointer"
             >
               Hủy
             </button>
@@ -791,7 +791,7 @@ export default function StudentsView({
               type="button"
               disabled={saving || pastedPreview.length === 0}
               onClick={handleConfirmPasteImport}
-              className="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 disabled:opacity-50 cursor-pointer"
+              className="px-4 py-2 text-sm font-medium text-white bg-accent rounded-lg hover:bg-accent-hover disabled:opacity-50 cursor-pointer"
             >
               {saving ? 'Đang nhập...' : `Thêm ${pastedPreview.length} học sinh`}
             </button>
@@ -801,14 +801,14 @@ export default function StudentsView({
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2 text-xs">
-              <label htmlFor="paste-default-team" className="font-medium text-slate-700">
+              <label htmlFor="paste-default-team" className="font-medium text-ink-secondary">
                 Tổ mặc định (nếu thiếu):
               </label>
               <select
                 id="paste-default-team"
                 value={pasteDefaultTeam}
                 onChange={(e) => setPasteDefaultTeam(e.target.value)}
-                className="px-2.5 py-1.5 border border-slate-200 rounded-md bg-white"
+                className="px-2.5 py-1.5 border border-line rounded-md bg-subtle text-ink"
               >
                 {TEAM_OPTIONS.map((t) => (
                   <option key={t} value={t}>
@@ -817,7 +817,7 @@ export default function StudentsView({
                 ))}
               </select>
             </div>
-            <div className="flex items-center gap-3 text-xs">
+            <div className="flex items-center gap-3 text-xs text-ink-secondary">
               <label className="inline-flex items-center gap-1.5 cursor-pointer">
                 <input
                   type="radio"
@@ -849,31 +849,31 @@ export default function StudentsView({
               value={pasteText}
               onChange={(e) => setPasteText(e.target.value)}
               placeholder={`Nguyễn Hoàng Nam\nTrần Thị Thu Hà\nLê Gia Bảo`}
-              className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-lg bg-slate-50 focus:bg-white focus:border-blue-500"
+              className="w-full px-3.5 py-2.5 text-sm border border-line rounded-lg bg-subtle text-ink focus:bg-surface-elevated focus:border-accent"
             />
           </div>
 
           {pastedPreview.length > 0 && (
             <div className="space-y-2">
-              <p className="text-xs font-medium text-slate-600">
+              <p className="text-xs font-medium text-ink-secondary">
                 Xem trước {pastedPreview.length} học sinh đã tách dòng:
               </p>
-              <div className="border border-slate-200 rounded-lg max-h-48 overflow-y-auto divide-y divide-slate-100">
+              <div className="border border-line rounded-lg max-h-48 overflow-y-auto divide-y divide-line-soft">
                 {pastedPreview.map((row, idx) => (
                   <div
                     key={idx}
                     className={`flex items-center justify-between px-3 py-2 text-xs ${
-                      row.isDuplicate ? 'bg-amber-50/70' : ''
+                      row.isDuplicate ? 'bg-warn-soft' : ''
                     }`}
                   >
-                    <span className="font-medium text-slate-900">
+                    <span className="font-medium text-ink">
                       {idx + 1}. {row.fullName}
-                      <span className="text-slate-500 font-normal"> · {row.team}</span>
+                      <span className="text-ink-muted font-normal"> · {row.team}</span>
                     </span>
                     {row.isDuplicate ? (
-                      <span className="text-amber-700 font-medium">{row.duplicateReason}</span>
+                      <span className="text-warn font-medium">{row.duplicateReason}</span>
                     ) : (
-                      <span className="text-emerald-700">Mới</span>
+                      <span className="text-good">Mới</span>
                     )}
                   </div>
                 ))}

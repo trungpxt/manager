@@ -43,7 +43,7 @@ export default function ZaloModal({ isOpen, onClose, initialMessage, loading, on
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer"
+            className="px-4 py-2 text-sm font-medium text-ink-secondary bg-surface-elevated border border-line rounded-lg hover:bg-hover transition-colors cursor-pointer"
           >
             Đóng
           </button>
@@ -51,7 +51,7 @@ export default function ZaloModal({ isOpen, onClose, initialMessage, loading, on
             type="button"
             onClick={handleCopy}
             disabled={loading || !text}
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 disabled:opacity-50 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-accent rounded-lg hover:bg-accent-hover disabled:opacity-50 transition-colors cursor-pointer"
           >
             {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
             {copied ? 'Đã sao chép' : 'Copy tin nhắn Zalo'}
@@ -60,10 +60,10 @@ export default function ZaloModal({ isOpen, onClose, initialMessage, loading, on
       }
     >
       {loading ? (
-        <div className="h-64 rounded-lg bg-slate-100 animate-pulse" />
+        <div className="h-64 rounded-lg bg-subtle animate-pulse" />
       ) : (
         <div className="space-y-2">
-          <label htmlFor="zalo-message-box" className="block text-xs font-medium text-slate-600">
+          <label htmlFor="zalo-message-box" className="block text-xs font-medium text-ink-secondary">
             Nội dung tin nhắn
           </label>
           <textarea
@@ -71,9 +71,9 @@ export default function ZaloModal({ isOpen, onClose, initialMessage, loading, on
             rows={14}
             value={text}
             onChange={(e) => setText(e.target.value)}
-            className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm text-slate-800 leading-relaxed focus:bg-white focus:border-blue-500 transition-colors"
+            className="w-full rounded-lg border border-line bg-subtle px-3.5 py-3 text-sm text-ink leading-relaxed focus:bg-surface-elevated focus:border-accent transition-colors"
           />
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-ink-muted">
             Gợi ý: Dán trực tiếp vào nhóm phụ huynh Zalo hoặc sổ chủ nhiệm điện tử.
           </p>
         </div>
